@@ -379,13 +379,13 @@
     "id": "openai.chatgpt",
     "url": "https://marketplace.visualstudio.com/items?itemName=openai.chatgpt",
     "asof": "2026-12-21",
-    "value": 18013364
+    "value": 18015433
    },
    "gh": {
     "id": "openai/codex",
     "url": "https://api.github.com/repos/openai/codex",
     "asof": "2026-12-21",
-    "value": 139417
+    "value": 139418
    },
    "brew": {
     "id": "cask/codex",
@@ -771,7 +771,7 @@
     "id": "anthropic.claude-code",
     "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
     "asof": "2026-12-21",
-    "value": 32662360
+    "value": 32662366
    },
    "gh": {
     "id": "anthropics/claude-code",
@@ -1163,7 +1163,7 @@
     "id": "earendil-works/pi",
     "url": "https://api.github.com/repos/earendil-works/pi",
     "asof": "2026-12-21",
-    "value": 127933
+    "value": 127934
    },
    "brew": {
     "id": "formula/pi-coding-agent",
@@ -1935,7 +1935,7 @@
     "id": "github.copilot",
     "url": "https://marketplace.visualstudio.com/items?itemName=github.copilot",
     "asof": "2026-12-21",
-    "value": 75068925
+    "value": 75068951
    },
    "gh": {
     "id": "github/copilot-cli",
@@ -2327,7 +2327,7 @@
     "id": "deepseek-ai/deepseek-harness",
     "url": "https://api.github.com/repos/deepseek-ai/deepseek-harness",
     "asof": "2026-12-21",
-    "value": 298061
+    "value": 298063
    },
    "brew": {
     "id": "cask/deepseek-harness",
@@ -2713,7 +2713,7 @@
     "id": "google.geminicodeassist",
     "url": "https://marketplace.visualstudio.com/items?itemName=google.geminicodeassist",
     "asof": "2026-12-21",
-    "value": 5926037
+    "value": 5926059
    },
    "gh": {
     "id": "google-gemini/gemini-cli",
@@ -3485,7 +3485,7 @@
     "id": "moonshot-ai.kimi-code",
     "url": "https://marketplace.visualstudio.com/items?itemName=moonshot-ai.kimi-code",
     "asof": "2026-12-21",
-    "value": 661037
+    "value": 661040
    },
    "gh": {
     "id": "MoonshotAI/kimi-code",
@@ -3877,7 +3877,7 @@
     "id": "qwenlm.qwen-code-vscode-ide-companion",
     "url": "https://marketplace.visualstudio.com/items?itemName=qwenlm.qwen-code-vscode-ide-companion",
     "asof": "2026-12-21",
-    "value": 416285
+    "value": 416279
    },
    "gh": {
     "id": "QwenLM/qwen-code",
@@ -4643,7 +4643,7 @@
     "id": "saoudrizwan.claude-dev",
     "url": "https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev",
     "asof": "2026-12-21",
-    "value": 6288835
+    "value": 6288889
    },
    "gh": {
     "id": "cline/cline",
@@ -5421,13 +5421,13 @@
     "id": "kilocode.Kilo-Code",
     "url": "https://marketplace.visualstudio.com/items?itemName=kilocode.Kilo-Code",
     "asof": "2026-12-21",
-    "value": 1839457
+    "value": 1839447
    },
    "gh": {
     "id": "Kilo-Org/kilocode",
     "url": "https://api.github.com/repos/Kilo-Org/kilocode",
     "asof": "2026-12-21",
-    "value": 28362
+    "value": 28363
    }
   },
   "Kimi CLI (legacy)": {
