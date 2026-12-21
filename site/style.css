@@ -104,13 +104,11 @@ th:first-child {
   gap: 12px;
 }
 .ico {
-  border-radius: 8px;
-  color: white;
   width: 29px;
   height: 29px;
-  display: grid;
-  place-items: center;
-  font: bold 18px Menlo;
+  flex: none;
+  object-fit: contain;
+  color-scheme: light;
 }
 svg {
   display: block;
@@ -504,9 +502,6 @@ tr.focus {
   .ico {
     width: 21px;
     height: 21px;
-    flex-shrink: 0;
-    font-size: 13px;
-    border-radius: 5px;
   }
   .line.rank-heading {
     display: block;
@@ -758,7 +753,8 @@ article {
     font-size: 12px;
   }
   .comparePage .ico {
-    display: none;
+    width: 18px;
+    height: 18px;
   }
   .comparePage td,
   .comparePage th {

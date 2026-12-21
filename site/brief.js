@@ -186,25 +186,22 @@ function spark(r) {
   const color = a.at(-1) < a[0] ? "#bc583a" : "#24735e";
   return `<svg aria-hidden="true" width="106" height="29"><polygon points="0,29 ${coords} 106,29" fill="${color}" opacity=".08"/><polyline points="${coords}" stroke="${color}" stroke-width="1.7" fill="none"/></svg>`;
 }
-const badges = {
-  codex: ["›_", "#1c293e"],
-  "claude-code": ["✳", "#b65637"],
-  pi: ["π", "#6342cb"],
-  opencode: ["◩", "#242526"],
-  "github-copilot": ["◉", "#526478"],
-  "deepseek-harness": ["D", "#2265dc"],
-  "gemini-cli": ["✦", "#297cb9"],
-  "oh-my-pi": ["π", "#a45518"],
-  "kimi-code": ["K", "#16161a"],
-  "qwen-code": ["Q", "#6d51cc"],
-  amp: ["A", "#ae4026"],
-  cline: ["C", "#425593"],
-  "factory-droid": ["F", "#745543"],
-  "kilo-code": ["K", "#363457"],
-};
+// The legacy CLI shares the Kimi brand. Keep its version in the visible label.
+const pngIcons = new Set(["aider", "gemini-cli", "kimi-code", "qwen-code"]);
+function toolSlug(name) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/-$/, "");
+}
+function iconPath(slug) {
+  const key = slug === "kimi-cli-legacy" ? "kimi-code" : slug;
+  const ext = pngIcons.has(key) ? "png" : "svg";
+  return `icons/${key}.${ext}`;
+}
+if (typeof module !== "undefined") module.exports = { toolSlug, iconPath };
 function toolLink(r) {
-  const [mark, ink] = badges[r.slug] || [r.name[0], "#234e50"];
-  return `<a class="tool" href="?tool=${r.slug}&days=${days}"><span class="ico" aria-hidden="true" style="background:${ink}">${mark}</span>${r.name}</a>`;
+  return `<a class="tool" href="?tool=${r.slug}&days=${days}"><img class="ico" src="${iconPath(r.slug)}" width="29" height="29" alt="">${r.name}</a>`;
 }
 function leaderboard(labels) {
   const npm = metric === "npm";
