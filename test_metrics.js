@@ -79,3 +79,68 @@ test("agy is discoverable without changing the npm denominator", () => {
     [75, 25],
   );
 });
+
+const { harnessIndex, indexChanges, momentum } = require("./site/metrics");
+test("HTI uses a fixed 30-day window and the best distribution percentile", () => {
+  const index = harnessIndex([
+    { ...pkg("A", 1000, 1), brew: { value: 50 }, gh: { value: 100 } },
+    { ...pkg("B", 0, 10), brew: { value: 1 }, gh: { value: 1 } },
+    { name: "C", brew: { value: 20, error: "timeout" } },
+  ]);
+  assert.deepEqual(
+    index.map((r) => [r.tool.name, r.score, r.coverage]),
+    [
+      ["A", 90, 2],
+      ["B", 70, 2],
+      ["C", 50, 1],
+    ],
+  );
+  assert.equal(index[0].channels.npm.score, 0);
+  assert.equal(index[2].community, null);
+  assert.equal(index[2].stale, true);
+});
+
+test("HTI uses midranks, neutral singletons and shared overall ranks", () => {
+  const index = harnessIndex([
+    { name: "A", py: { value: 10 }, gh: { value: 5 } },
+    { name: "B", py: { value: 10 } },
+    { name: "C", py: { value: 0 } },
+  ]);
+  assert.deepEqual(
+    index.map((r) => [r.rank, r.score]),
+    [
+      [1, 65],
+      [1, 65],
+      [3, 20],
+    ],
+  );
+  assert.equal(index[0].community, 50);
+  assert.equal(index[0].distribution, 75);
+});
+
+test("HTI changes require exact UTC dates and compare the same tool", () => {
+  const index = harnessIndex([
+    { name: "A", brew: { value: 8 } },
+    { name: "B", brew: { value: 4 } },
+  ]);
+  const changes = indexChanges(
+    index,
+    {
+      "2026-12-25": { A: { rank: 3, score: 78 } },
+      "2026-12-24": { B: { rank: 2, score: 10 } },
+      "2026-12-02": { B: { rank: 1, score: 33 } },
+    },
+    "2027-01-01",
+  );
+  assert.deepEqual(
+    changes.map((r) => [r.week, r.month, r.gain]),
+    [
+      [2, null, 2],
+      [null, -1, null],
+    ],
+  );
+  assert.deepEqual(
+    momentum(changes).map((r) => [r.tool.name, r.score]),
+    [["A", 2]],
+  );
+});

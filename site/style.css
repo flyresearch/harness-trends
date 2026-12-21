@@ -864,3 +864,65 @@ th.asof {
     white-space: normal;
   }
 }
+.leaders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.leaders small {
+  display: block;
+  margin-bottom: 5px;
+}
+.rank-history svg {
+  display: block;
+  max-width: 780px;
+  width: 100%;
+  color: var(--accent);
+}
+.source a:nth-child(2) {
+  white-space: nowrap;
+  color: var(--accent);
+}
+#rankings .hti b {
+  color: var(--accent);
+}
+#rankings .tool {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  #rankings td,
+  #rankings th {
+    padding-inline: 5px;
+  }
+}
+.index-detail .line,
+.dimensions {
+  margin-block: 14px;
+}
+.dimensions,
+.top-index {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, 1fr);
+}
+.dimensions b {
+  display: block;
+  margin-top: 5px;
+}
+.top-index {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 10px 40px;
+  margin-top: 16px;
+}
+.top-index .tool {
+  margin-right: auto;
+}
+.top-index svg {
+  width: 18%;
+  color: var(--accent);
+}
+.top-index .row {
+  gap: 8px;
+}

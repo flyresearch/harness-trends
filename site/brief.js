@@ -238,19 +238,104 @@ if (typeof module !== "undefined")
 function toolLink(r) {
   return `<a class="tool" href="?tool=${r.slug}&days=${days}"><img class="ico" src="${iconPath(r.slug)}" width="29" height="29" alt="">${displayName(r)}</a>`;
 }
+const indexScore = (value) => (value === null ? "—" : value.toFixed(1));
+const signed = (value) =>
+  value === null ? "—" : (value > 0 ? "+" : "") + value;
+function dimensions() {
+  return [
+    ["distribution", t("Distribution", "分发")],
+    ["community", t("Community", "社区")],
+    ["ecosystem", t("Ecosystem", "生态")],
+  ];
+}
+
 function leaderboard(labels) {
   const npm = metric === "npm";
-  const items = npm ? rankings(rows, days) : channelRankings(rows, metric);
+  const overall = metric === "overall";
+  const movers = metric === "momentum";
+  const options = {
+    overall: t("Overall · HTI", "综合排名 · HTI"),
+    momentum: t("Momentum · 7D", "增长势头 · 7天"),
+    ...labels,
+  };
+  let items;
+  if (overall) items = indexRows;
+  else if (movers) items = momentum(indexRows);
+  else items = npm ? rankings(rows, days) : channelRankings(rows, metric);
   const cols = [
     ["rank", "#", (r) => r.rank],
     ["agent", t("Agent", "工具"), (r) => r.tool.name, (r) => toolLink(r.tool)],
-    [
+  ];
+  const week = [
+    "rank_change_7d",
+    t("7D rank Δ", "7天名次变化"),
+    (r) => r.week,
+    (r) => signed(r.week),
+  ];
+  let caption;
+  if (overall) {
+    cols.push(
+      [
+        "hti",
+        "HTI",
+        (r) => r.score,
+        (r) => `<b>${indexScore(r.score)}</b>${r.stale ? " ⚠" : ""}`,
+      ],
+      [
+        "coverage",
+        t("Coverage", "覆盖"),
+        (r) => r.coverage,
+        (r) => r.coverage + "/3",
+      ],
+      ...dimensions().map(([key, label]) => [
+        key,
+        label,
+        (r) => r[key],
+        (r) => indexScore(r[key]),
+      ]),
+      week,
+      [
+        "rank_change_30d",
+        t("30D rank Δ", "30天名次变化"),
+        (r) => r.month,
+        (r) => signed(r.month),
+      ],
+      ["stale", "", (r) => r.stale],
+    );
+    caption = t(
+      "HTI scores distribution (60%), community (20%) and ecosystem (20%). Coverage counts observed dimensions. Missing dimensions contribute 50 points each before weighting. Positive rank changes indicate a rise.",
+      "HTI 按分发 60%、社区 20%、生态 20% 加权。覆盖度表示有数据的维度数，缺失维度以 50 分参与加权。名次变化为正表示上升。",
+    );
+  } else if (movers) {
+    cols.push(
+      [
+        "hti_change_7d",
+        t("7D HTI Δ", "7天分差"),
+        (r) => r.score,
+        (r) => signed(r.score.toFixed(2)),
+      ],
+      [
+        "hti",
+        "HTI",
+        (r) => r.current,
+        (r) => indexScore(r.current) + (r.stale ? " ⚠" : ""),
+      ],
+      ["overall", t("Overall rank", "综合排名"), (r) => r.overall],
+      week,
+      ["stale", "", (r) => r.stale],
+    );
+    caption = t(
+      "Ranked by the change in HTI points since seven days ago. Both snapshots are required.",
+      "按 HTI 较 7 天前的分数变化排名，仅包含两天都有数据的工具。",
+    );
+  } else {
+    cols.push([
       "count",
       npm ? t("Downloads", "下载量") : labels[metric],
       (r) => r.count,
       (r) => num(r.count),
-    ],
-  ];
+    ]);
+  }
   if (npm) {
     if (days !== 7)
       cols.push([
@@ -283,7 +368,7 @@ function leaderboard(labels) {
         (r) => points(r.points),
       ]);
     cols.push(["trend", t("30D trend", "30天趋势"), null, spark]);
-  } else
+  } else if (!overall && !movers)
     cols.push(
       [
         "asof",
@@ -293,11 +378,16 @@ function leaderboard(labels) {
       ],
       ["stale", "", (r) => r.stale],
     );
-  const shown = cols.filter((c) => c[0] !== "stale");
+  const shown = cols.filter(([key, , get]) => {
+    if (key === "stale") return false;
+    if (key.startsWith("rank_change"))
+      return items.some((r) => get(r) !== null);
+    return true;
+  });
   const root = $("#rankings");
   root.innerHTML = `<div class="line rank-heading"><div class="row"><h2>${t("Agent rankings", "工具排行榜")}</h2><small id="count"></small></div><div class="row"><input type="search" placeholder="${t("Search all agents", "搜索全部工具")}" aria-label="${t("Search all agents", "搜索全部工具")}"><button id="export">${t("Export CSV", "导出 CSV")} ↓</button></div></div>
  <div class="line controls"><select aria-label="${t("Channel", "统计渠道")}">${Object.entries(
-   labels,
+   options,
  )
    .map(
      ([k, l]) =>
@@ -306,9 +396,9 @@ function leaderboard(labels) {
    .join("")}</select>${npm ? period() : ""}</div>
  <div id="other-matches" aria-live="polite" hidden></div>
  <div class="table"><table><thead><tr>${shown.map(([key, label, get]) => `<th class="${key}" scope="col">${get ? `<button data-sort="${key}">${label}</button>` : label}</th>`).join("")}</tr></thead><tbody></tbody></table></div>
- <p id="empty" hidden>${t("No matching agents", "没有匹配的工具")}</p>
- <p class="caption">${npm ? date(days - 1) + " — " + data.end + " · " + t("Share uses all tracked npm downloads. Counts include updates and automation, so they cannot measure unique users.", "份额按全部样本包下载量计算，包含更新和自动化请求，无法代表独立用户数。") : metric === "brew" ? t("Homebrew installs over 30 days. Direct installers and other distribution channels are excluded.", "仅统计 Homebrew 近 30 天安装量，不含官网安装脚本及其他渠道。") : t("Counters use each source’s reporting window.", "各指标按来源自身的统计窗口展示。")} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>`;
-  let sort = "count",
+ <p id="empty" hidden>${movers && !items.length ? t("Waiting for a matching snapshot from seven days ago.", "等待与 7 天前的快照配对。") : t("No matching agents", "没有匹配的工具")}</p>
+ <p class="caption">${caption || (npm ? date(days - 1) + " — " + data.end + " · " + t("Share uses all tracked npm downloads. Counts include updates and automation, so they cannot measure unique users.", "份额按全部样本包下载量计算，包含更新和自动化请求，无法代表独立用户数。") : metric === "brew" ? t("Homebrew installs over 30 days. Direct installers and other distribution channels are excluded.", "仅统计 Homebrew 近 30 天安装量，不含官网安装脚本及其他渠道。") : t("Counters use each source’s reporting window.", "各指标按来源自身的统计窗口展示。"))} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>`;
+  let sort = cols[2][0],
     asc = false,
     visible = [];
   function draw() {
@@ -326,9 +416,10 @@ function leaderboard(labels) {
         );
       });
     $("#count").textContent = visible.length + t(" tracked", " 个工具");
-    const elsewhere = query
-      ? rows.filter((r) => !r[metric] && matchesTool(r, query))
-      : [];
+    const elsewhere =
+      query && !overall && !movers
+        ? rows.filter((r) => !r[metric] && matchesTool(r, query))
+        : [];
     const other = $("#other-matches");
     other.hidden = !elsewhere.length;
     other.innerHTML = elsewhere.length
@@ -365,7 +456,7 @@ function leaderboard(labels) {
     (b) =>
       (b.onclick = () => {
         const key = b.dataset.sort;
-        asc = key === sort ? !asc : ["rank", "agent"].includes(key);
+        asc = key === sort ? !asc : ["rank", "agent", "overall"].includes(key);
         sort = key;
         draw();
       }),

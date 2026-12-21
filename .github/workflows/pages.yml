@@ -17,11 +17,14 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - if: github.event_name != 'push'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 collect.py
       - run: |
+          node history.js
           python3 -m unittest
           node --check site/app.js
           node --check site/brief.js
@@ -30,7 +33,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add site/data.json
+          git add site/data.json site/history.js
           if ! git diff --cached --quiet; then
             git diff --cached --check
             git commit -m "Refresh distribution counters"
