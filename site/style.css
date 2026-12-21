@@ -358,3 +358,15 @@ article {
     min-width: 55px;
   }
 }
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 14px;
+  font-size: 14px;
+}
+@media (max-width: 420px) {
+  .directory {
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+  }
+}
