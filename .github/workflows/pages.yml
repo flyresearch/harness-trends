@@ -22,6 +22,8 @@ jobs:
       - run: |
           python3 -m unittest
           node --check site/app.js
+          node --check site/brief.js
+          node --test test_metrics.js
       - if: github.event_name != 'push'
         run: |
           git config user.name 'github-actions[bot]'

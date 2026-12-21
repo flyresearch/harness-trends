@@ -1,6 +1,6 @@
 const $ = (s) => document.querySelector(s),
   main = $("main"),
-  colors = ["#08795e", "#4262cb", "#ce5b29", "#8d49bd", "#b33a68", "#9a7800"];
+  colors = ["#234e50", "#c15b34", "#987223", "#567998", "#944276", "#638934"];
 let data,
   rows,
   zh = localStorage.language === "zh",
@@ -13,7 +13,7 @@ const t = (en, cn) => (zh ? cn : en),
   short = (n) =>
     new Intl.NumberFormat(zh ? "zh-CN" : "en", {
       notation: "compact",
-      maximumFractionDigits: 1,
+      maximumFractionDigits: 2,
     }).format(n);
 const sum = (a) => a.reduce((a, b) => a + b, 0),
   total = (r) => sum(r.npm.value.slice(-days)),
@@ -142,7 +142,8 @@ function render() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("#lang").textContent = t("中文", "EN");
   $("nav").innerHTML = [
-    ["home", "./", t("Overview", "总览")],
+    ["home", "./", t("Market brief", "市场简报")],
+    ["rankings", "./#rankings", t("Rankings", "排行榜")],
     ["compare", `?compare&days=${days}`, t("Compare", "对比")],
     ["method", "?method", t("Methodology", "统计方法")],
   ]
@@ -151,7 +152,11 @@ function render() {
         `<a class="${view === k ? "current" : ""}" href="${u}">${l}</a>`,
     )
     .join("");
-  main.innerHTML = `<div class="eyebrow">● &nbsp; ${t("PUBLIC DATA", "公开数据")} &nbsp; / &nbsp; ${t("Updated", "采集于")} ${data.date} UTC</div><div class="line"><h1>${title}</h1>${view === "method" || !list.length ? "" : period()}</div>`;
+  main.className = "wrap " + view + "Page";
+  main.innerHTML =
+    view === "home"
+      ? ""
+      : `<div class="eyebrow">● &nbsp; ${t("PUBLIC DATA", "公开数据")} &nbsp; / &nbsp; ${t("Updated", "采集于")} ${data.date} UTC</div><div class="line"><h1>${title}</h1>${view === "method" || !list.length ? "" : period()}</div>`;
   if (
     Date.now() - Date.parse(data.date) > 72 * 3600000 ||
     Date.now() - Date.parse(data.end) > 5 * 86400000
@@ -161,8 +166,20 @@ function render() {
   if (rows.some((row) => Object.values(row).some((v) => v.error))) {
     main.innerHTML += `<p role="alert" class="down">${t("⚠ Some sources could not be refreshed. Affected counters show their last observation date.", "⚠ 部分来源更新失败，受影响的指标保留上次成功采集值并标注日期。")}</p>`;
   }
+  if (view === "home") {
+    const monthly = rankings(rows, 30);
+    main.innerHTML += brief(monthly) + '<section id="rankings"></section>';
+    mountArea(monthly);
+    leaderboard(labels);
+    main.insertAdjacentHTML(
+      "beforeend",
+      `<details><summary>${t("All tools", "全部工具")} · ${rows.length}</summary><section class="directory">${rows.map((r) => toolLink(r)).join("")}</section></details><p class="caption">${t("Snapshot collected", "采集于")} ${data.date} UTC　<a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Data archive", "历史快照")} ↗</a></p>`,
+    );
+    if (location.hash === "#rankings") $("#rankings").scrollIntoView();
+    return;
+  }
   if (view === "method") {
-    main.innerHTML += `<article><h2>${t("What counts as a download?", "下载量代表什么？")}</h2><p>${t("We sum daily downloads of each listed npm package. Automated builds, updates and repeat installs all contribute. Direct binaries and platform-specific packages are excluded. Sample share divides one package’s total by downloads of all 14 tracked npm packages, even when comparing a subset. It cannot measure active users or market share.", "汇总所列 npm 主包每日下载量，包括自动构建、更新和重复下载，不含直接下载的二进制文件及平台子包。样本占比分母始终为 14 个主包同期下载总量。无法据此推算活跃用户或真实市场份额。")}</p><p>${t("Change compares the preceding equal period. A dash means no baseline or zero denominator. Daily series use the latest complete npm window. Early zeros may predate a package launch. Registry reporting anomalies can distort trends.", "环比采用前一等长周期。缺少基期或分母为零时显示横线。使用 npm 最近完整窗口，早期零值可能早于包发布。注册表统计异常可能影响趋势。")}</p><h2>${t("Five separate channels", "五个独立渠道")}</h2><p>${t("GitHub stars and Marketplace installs are cumulative counters. Some extensions serve a broader product family. Homebrew counts rolling 30-day installs. PyPI uses the PyPI Stats last-month figure. Kimi Code and the legacy Python CLI are tracked separately. We never add these channels together.", "GitHub 星标和扩展市场安装数为累计值，部分扩展覆盖整个产品系列。Homebrew 取近 30 天安装量，PyPI 取 PyPI Stats 上月窗口。Kimi Code 与旧 Python CLI 分列，各渠道独立统计。")}</p><p>${t("Updated daily at 10:21 UTC. An incomplete npm batch blocks publication. Other missing counters retain the last successful observation with its date and a warning. Choose a tool to inspect sources.", "每日 UTC 10:21 计划采集。npm 样本不完整则保留上一版。其他渠道失败时标记旧数据及日期。点击工具名可查原始来源。")}</p><a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Snapshot history", "历史快照")} ↗</a></article>`;
+    main.innerHTML += `<article><h2>${t("What counts as a download?", "下载量代表什么？")}</h2><p>${t("The market brief covers 30 days. The chart shows rolling seven-day shares over 90 days, grouping packages outside the top four by 30-day downloads. Rankings use their own selected period. Share Δ measures the change in percentage points. Each mini chart uses its own scale. We sum daily downloads of each listed npm package. Automated builds, updates and repeat installs all contribute. Direct binaries and platform-specific packages are excluded. Sample share divides one package’s total by downloads of all 14 tracked npm packages, even when comparing a subset. It cannot measure active users or market share.", "简报覆盖近 30 天。面积图展示近 90 天的 7 天滚动份额，近 30 天排名前四之外的包合并为其他。排行榜可独立切换周期，份额变化以百分点计，迷你趋势图各自使用独立刻度。汇总所列 npm 主包每日下载量，包括自动构建、更新和重复下载，不含直接下载的二进制文件及平台子包。样本占比分母始终为 14 个主包同期下载总量。无法据此推算活跃用户或真实市场份额。")}</p><p>${t("Change compares the preceding equal period. A dash means no baseline or zero denominator. Daily series use the latest complete npm window. Early zeros may predate a package launch. Registry reporting anomalies can distort trends.", "环比采用前一等长周期。缺少基期或分母为零时显示横线。使用 npm 最近完整窗口，早期零值可能早于包发布。注册表统计异常可能影响趋势。")}</p><h2>${t("Five separate channels", "五个独立渠道")}</h2><p>${t("GitHub stars and Marketplace installs are cumulative counters. Some extensions serve a broader product family. Homebrew counts rolling 30-day installs. PyPI uses the PyPI Stats last-month figure. Kimi Code and the legacy Python CLI are tracked separately. We never add these channels together.", "GitHub 星标和扩展市场安装数为累计值，部分扩展覆盖整个产品系列。Homebrew 取近 30 天安装量，PyPI 取 PyPI Stats 上月窗口。Kimi Code 与旧 Python CLI 分列，各渠道独立统计。")}</p><p>${t("Updated daily at 10:21 UTC. An incomplete npm batch blocks publication. Other missing counters retain the last successful observation with its date and a warning. Choose a tool to inspect sources.", "每日 UTC 10:21 计划采集。npm 样本不完整则保留上一版。其他渠道失败时标记旧数据及日期。点击工具名可查原始来源。")}</p><a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Snapshot history", "历史快照")} ↗</a></article>`;
     return;
   }
   main.innerHTML += `<p>${t("Track distribution across 18 tools and 5 channels. Downloads include repeat installs and automation.", "跟踪 18 个工具、5 个渠道。下载量包含重复安装及自动化请求。")}</p>`;
@@ -184,39 +201,31 @@ function render() {
         .join("") +
       "</section>";
   } else {
-    if (comparing) metric = "npm";
-    let ranked = (comparing ? list : rows)
-      .filter((r) => r[metric])
-      .sort((a, b) =>
-        metric === "npm"
-          ? total(b) - total(a)
-          : b[metric].value - a[metric].value,
-      );
-    main.innerHTML += `<div class="line filter"><h2>${t("Rankings", "排行榜")} <small>${ranked.length}</small></h2>${
-      comparing
-        ? ""
-        : `<select aria-label="Channel">${Object.entries(labels)
-            .map(
-              ([k, l]) =>
-                `<option value="${k}" ${metric === k ? "selected" : ""}>${l}</option>`,
-            )
-            .join("")}</select>`
-    }</div><section class="table"><table><thead><tr><th>#</th><th>${t("Tool", "工具")}</th><th>${labels[metric]}</th>${metric === "npm" ? "<th>" + t("Change", "环比") + "</th><th>" + t("Sample share", "样本占比") + "</th>" : "<th>" + t("As of", "采集日期") + "</th>"}</tr></thead><tbody>${ranked.map((r, i) => `<tr><td>${i + 1}</td><td><a href="?tool=${r.slug}&days=${days}">${r.name}</a></td>${metric === "npm" ? `<td>${num(total(r))}</td><td>${delta(r)}</td><td><em style="--share:${(100 * total(r)) / all}%"></em>${((100 * total(r)) / all).toFixed(2)}%</td>` : `<td>${num(r[metric].value)}</td><td>${r[metric].error ? "⚠ " : ""}${r[metric].asof}</td>`}</tr>`).join("")}</tbody></table></section><p>${t("Sample share uses all tracked npm downloads. It does not measure user market share.", "样本占比仅反映所跟踪 npm 包的下载分布，无法代表用户市场份额。")} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>`;
-  }
-  if (view === "home") {
-    main.innerHTML += `<h2>${t("All tools", "全部工具")}</h2><section class="directory">${rows.map((r) => `<a href="?tool=${r.slug}&days=${days}">${r.name} ↗</a>`).join("")}</section>`;
+    const ranked = list.slice().sort((a, b) => total(b) - total(a));
+    main.innerHTML += `<h2>${t("Rankings", "排行榜")}</h2><div class="table"><table><thead><tr><th>#</th><th>${t("Tool", "工具")}</th><th>${labels.npm}</th><th>${t("Change", "环比")}</th><th>${t("Share", "份额")}</th></tr></thead><tbody>${ranked.map((r, i) => `<tr><td>${i + 1}</td><td>${toolLink(r)}</td><td>${num(total(r))}</td><td>${delta(r)}</td><td>${((100 * total(r)) / all).toFixed(2)}%</td></tr>`).join("")}</tbody></table></div><p>${t("Share uses all tracked npm downloads.", "份额按全部跟踪的 npm 包下载量计算。")}</p>`;
   }
   plot(list);
   window.onresize = () => plot(list);
-  if ($("select"))
-    $("select").onchange = (e) => {
-      metric = e.target.value;
-      render();
-    };
 }
 document.onclick = (e) => {
   let b = e.target.closest("button");
-  if (!b) return;
+  if (!b || b.dataset.sort || b.id === "export") return;
+  if (b.dataset.jump) {
+    metric = "npm";
+    days = 30;
+    history.replaceState(null, "", "?days=30");
+    render();
+    const row = $("#row-" + b.dataset.jump);
+    row.classList.add("focus");
+    row.scrollIntoView({
+      block: "center",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+    row.querySelector("a").focus({ preventScroll: true });
+    return;
+  }
   if (b.id === "lang") {
     zh = !zh;
     localStorage.language = zh ? "zh" : "en";
@@ -231,7 +240,7 @@ document.onclick = (e) => {
   const q = new URLSearchParams(location.search);
   if (q.has("compare")) q.set("compare", selected.map((r) => r.slug).join(","));
   q.set("days", days);
-  history.replaceState(null, "", "?" + q);
+  history.replaceState(null, "", "?" + q + location.hash);
   render();
 };
 fetch("data.json")
