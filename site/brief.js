@@ -229,7 +229,7 @@ if (typeof module !== "undefined")
     channelRankings: require("./metrics").channelRankings,
   };
 function toolLink(r) {
-  return `<a class="tool" href="?tool=${r.slug}&days=${days}"><img class="ico" src="${iconPath(r.slug)}" width="29" height="29" alt="">${displayName(r)}</a>`;
+  return `<a class="tool" href="${toolURL(r.slug)}"><img class="ico" src="/${iconPath(r.slug)}" width="29" height="29" alt="">${displayName(r)}</a>`;
 }
 const indexScore = (value) => (value === null ? "—" : value.toFixed(1));
 const signed = (value) =>
@@ -401,7 +401,7 @@ function leaderboard(labels) {
  <div id="other-matches" aria-live="polite" hidden></div>
  <div class="table"><table><thead><tr>${shown.map(([key, label, get]) => `<th class="${key}" scope="col">${get ? `<button data-sort="${key}">${label}</button>` : label}</th>`).join("")}</tr></thead><tbody></tbody></table></div>
  <p id="empty" hidden>${movers && !items.length ? t("No comparable data from seven days ago.", "暂无可与 7 天前对比的数据。") : t("No matching agents", "没有匹配的工具")}</p>
- <p class="caption">${caption || (npm ? date(days - 1) + " — " + data.end + " · " + t("Share uses all tracked npm downloads. Counts include updates and automation, so they cannot measure unique users.", "份额按全部样本包下载量计算，包含更新和自动化请求，无法代表独立用户数。") : metric === "brew" ? t("Homebrew installs over 30 days. Direct installers and other distribution channels are excluded.", "仅统计 Homebrew 近 30 天安装量，不含官网安装脚本及其他渠道。") : t("Counters use each source’s reporting window.", "各指标按来源自身的统计窗口展示。"))} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>`;
+ <p class="caption">${caption || (npm ? date(days - 1) + " — " + data.end + " · " + t("Share uses all tracked npm downloads. Counts include updates and automation, so they cannot measure unique users.", "份额按全部样本包下载量计算，包含更新和自动化请求，无法代表独立用户数。") : metric === "brew" ? t("Homebrew installs over 30 days. Direct installers and other distribution channels are excluded.", "仅统计 Homebrew 近 30 天安装量，不含官网安装脚本及其他渠道。") : t("Counters use each source’s reporting window.", "各指标按来源自身的统计窗口展示。"))} <a href="${url("/methodology/")}">${t("Methodology", "统计方法")} ↗</a></p>`;
   let sort = cols[2][0],
     asc = false,
     visible = [];
@@ -433,7 +433,7 @@ function leaderboard(labels) {
             const channel = ["brew", "npm", "gh", "vs", "py"].find(
               (k) => tool[k],
             );
-            return `<div class="line">${toolLink(tool)}<a href="?channel=${channel}#row-${tool.slug}">${labels[channel]} ↗</a></div>`;
+            return `<div class="line">${toolLink(tool)}<a href="${rankingURL(channel)}#row-${tool.slug}">${labels[channel]} ↗</a></div>`;
           })
           .join("")
       : "";
@@ -467,7 +467,12 @@ function leaderboard(labels) {
   );
   $("select").onchange = (e) => {
     metric = e.target.value;
+    if (main.classList.contains("rankingsPage")) {
+      location.assign(rankingURL(metric) + "#rankings");
+      return;
+    }
     history.replaceState(null, "", `?channel=${metric}&days=${days}#rankings`);
+    $("#lang").href = localized("/", !zh) + location.search + location.hash;
     leaderboard(labels);
   };
   $("#export").onclick = () => {

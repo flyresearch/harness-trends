@@ -8,29 +8,32 @@
       name="description"
       content="Compare daily npm downloads, GitHub stars, VS Code installs, Homebrew and Python distribution for AI coding tools."
     />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/mark.svg" />
   </head>
   <body>
     <header>
       <div class="wrap line">
         <a class="logo" href="./"
-          ><img src="mark.svg" width="36" height="36" />Harness Trends</a
+          ><img src="/mark.svg" width="36" height="36" />Harness Trends</a
         >
         <nav></nav>
-        <button id="lang">中文</button>
+        <a id="lang" href="/zh/">中文</a>
       </div>
     </header>
     <main class="wrap">Loading public data…</main>
     <footer class="wrap line">
-      <span>Harness Trends</span
-      ><a href="https://github.com/flyresearch/harness-trends">GitHub ↗</a
-      ><a href="data.json" download>JSON ↓</a
+      <span>Harness Trends</span>
+      <div id="resources"></div>
+      <a href="https://github.com/flyresearch/harness-trends">GitHub ↗</a
+      ><a href="/data.json" download>JSON ↓</a
       ><a id="csv" download="harness-trends.csv">CSV ↓</a>
     </footer>
-    <script src="metrics.js"></script>
-    <script src="history.js"></script>
-    <script src="brief.js"></script>
-    <script src="app.js"></script>
+    <script src="/metrics.js"></script>
+    <script src="/history.js"></script>
+    <script src="/brief.js"></script>
+    <script src="/routes.js"></script>
+    <script src="/content.js"></script>
+    <script src="/app.js"></script>
   </body>
 </html>

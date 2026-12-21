@@ -6,7 +6,7 @@ const $ = (s) => document.querySelector(s),
   colors = ["#234e50", "#c15b34", "#987223", "#567998", "#944276", "#638934"];
 let data,
   rows,
-  zh = localStorage.language === "zh",
+  zh = location.pathname.startsWith("/zh/"),
   indexRows,
   metric = "overall",
   days = 30,
@@ -74,7 +74,7 @@ function plot(list) {
     (a, j) =>
       (svg += `<polyline stroke="${colors[j]}" stroke-width="2.3" stroke-linejoin="round" fill="none" points="${a.map((v, i) => x(i) + "," + y(v)).join(" ")}"/><circle cx="${x(days - 1)}" cy="${y(a.at(-1))}" r="4" fill="${colors[j]}"/>`),
   );
-  box.innerHTML = `<svg width="100%" height="${h + 24}" role="img" aria-label="${t("Daily downloads", "每日下载量")}">${svg}<path id="guide" stroke="#7d9089" stroke-dasharray="3 3"/></svg><aside hidden></aside>`;
+  box.innerHTML = `<svg width="100%" viewBox="0 0 ${w} ${h + 24}" role="img" aria-label="${t("Daily downloads", "每日下载量")}">${svg}<path id="guide" stroke="#7d9089" stroke-dasharray="3 3"/></svg><aside hidden></aside>`;
   const tip = $("aside");
   box.onpointermove = (e) => {
     const i = Math.max(
@@ -132,14 +132,14 @@ function indexTable(tools) {
   const body = tools.map((tool) => {
     const entry = indexRows.find((r) => r.tool === tool);
     return `<tr><th scope="row">${toolLink(tool)}</th>
-      <td><a href="?channel=overall#row-${tool.slug}">#${entry.rank} ↗</a></td>
+      <td><a href="${rankingURL("overall")}#row-${tool.slug}">#${entry.rank} ↗</a></td>
       <td><b>${indexScore(entry.score)}</b>${entry.stale ? " ⚠" : ""}</td><td>${entry.coverage}/3</td>
       ${dimensions()
         .map(([key]) => `<td>${indexScore(entry[key])}</td>`)
         .join("")}
       ${changes.map(([key]) => `<td>${rankChange(entry, key)}</td>`).join("")}</tr>`;
   });
-  return `<section><div class="line"><h2>Harness Trends Index</h2><a href="?method">${t("Methodology", "统计方法")} ↗</a></div>
+  return `<section><div class="line"><h2>Harness Trends Index</h2><a href="${url("/methodology/")}">${t("Methodology", "统计方法")} ↗</a></div>
     <div class="table comparison"><table><thead><tr>${headings.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>
     <p class="caption">${t("Distribution 60% · Community 20% · Ecosystem 20%. Missing dimensions use 50. Rank changes require a snapshot on the comparison date.", "分发 60% · 社区 20% · 生态 20%。缺失维度计 50 分。名次变化需要对应日期的历史快照。")}</p></section>`;
 }
@@ -154,11 +154,11 @@ function indexDetail(entry) {
     [30, "month"],
   ].filter(([, key]) => entry[key] !== null || entry[key + "Issue"]);
   return `<section class="index-detail">
-    <div class="line"><h2>Harness Trends Index</h2><a href="?channel=overall#row-${entry.tool.slug}">#${entry.rank} / ${indexRows.length} ↗</a></div>
+    <div class="line"><h2>Harness Trends Index</h2><a href="${rankingURL("overall")}#row-${entry.tool.slug}">#${entry.rank} / ${indexRows.length} ↗</a></div>
     <div class="line"><strong>${indexScore(entry.score)}${entry.stale ? " ⚠" : ""}</strong><span>${t("Coverage", "覆盖度")} ${entry.coverage}/3</span></div>
     <div class="dimensions">${scores.join("")}</div>
     ${changes.map(([n, key]) => `<p>${n}${t("D rank change", "天名次变化")} ${rankChange(entry, key)}</p>`).join("")}
-    <p class="caption">${t("Weights are 60% / 20% / 20%. Missing dimensions score 50.", "权重依次为 60% / 20% / 20%，缺失维度计 50 分。")} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>
+    <p class="caption">${t("Weights are 60% / 20% / 20%. Missing dimensions score 50.", "权重依次为 60% / 20% / 20%，缺失维度计 50 分。")} <a href="${url("/methodology/")}">${t("Methodology", "统计方法")} ↗</a></p>
   </section>`;
 }
 
@@ -171,7 +171,7 @@ function indexSeries(entry) {
   return observations;
 }
 
-function rankHistory(entry) {
+function rankHistory(entry, name = "") {
   const observations = indexSeries(entry);
   if (observations.length < 2) return "";
   const first = observations[0][0];
@@ -193,7 +193,8 @@ function rankHistory(entry) {
       stale: item.stale,
     };
   });
-  const title = t("Overall rank history", "综合排名走势");
+  const title =
+    (name ? name + " · " : "") + t("Overall rank history", "综合排名走势");
   return `<section class="rank-history"><h2>${title}</h2>
     <svg viewBox="0 0 780 152" role="img" aria-label="${title}">
     <text x="0" y="17">#1</text><text x="0" y="125">#${bottom}</text>
@@ -208,14 +209,14 @@ function indexBrief(labels) {
     const names = indexRows
       .filter((r) => r.channels[key]?.rank === 1)
       .map((r) => displayName(r.tool));
-    return `<a href="?channel=${key}&days=30#rankings"><small>${label}</small><b>${names.join(", ")}</b></a>`;
+    return `<a href="${url(rankingPaths[key])}"><small>${label}</small><b>${names.join(", ")}</b></a>`;
   });
   const rising = indexRows
     .filter((r) => r.week > 0)
     .sort((a, b) => b.week - a.week)[0];
   if (rising)
     leaders.push(
-      `<a href="?tool=${rising.tool.slug}"><small>${t("Biggest 7D rise", "7天名次上升最多")}</small><b>${displayName(rising.tool)} +${rising.week}</b></a>`,
+      `<a href="${toolURL(rising.tool.slug)}"><small>${t("Biggest 7D rise", "7天名次上升最多")}</small><b>${displayName(rising.tool)} +${rising.week}</b></a>`,
     );
   const top = indexRows
     .filter((r) => r.rank <= 10)
@@ -265,47 +266,77 @@ function comparison(labels) {
     });
     return `<tr><th scope="row">${toolLink(tool)}</th>${cells.join("")}</tr>`;
   });
-  return `<p>${t(`Select up to 6 of ${rows.length} tools. The time range applies only to npm downloads.`, `从 ${rows.length} 个工具中最多选择 6 个。时间范围仅适用于 npm 下载量。`)}</p>
-    <section class="choices">${choices.join("")}</section>
+  const featured = featuredPairs.some(
+    (pair) => url(pairPath(pair)) === location.pathname,
+  );
+  return `<details class="picker" ${featured ? "" : "open"}><summary>${t("Change selection", "调整对比工具")} · ${selected.length}/6</summary>
+    <p>${t(`Select up to 6 of ${rows.length} tools. The time range applies only to npm downloads.`, `从 ${rows.length} 个工具中最多选择 6 个。时间范围仅适用于 npm 下载量。`)}</p>
+    <section class="choices">${choices.join("")}</section></details>
     ${indexTable(selected)}
     <div class="table comparison"><table><thead><tr><th scope="col">${t("Tool", "工具")}</th>${headers.join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>
     <p class="caption">${t("Each channel uses its own reporting window. A dash means the channel is untracked.", "各渠道按各自统计周期展示。横线表示未跟踪该渠道。")}</p>`;
 }
 
+const url = (path) => localized(path, zh);
+const withDays = (path) => (days === 30 ? path : path + "?days=" + days);
+const toolURL = (slug) => withDays(url(toolPath(slug)));
+const rankingURL = (key) =>
+  key === "npm" ? withDays(url(rankingPaths[key])) : url(rankingPaths[key]);
+
 function render() {
-  const q = new URLSearchParams(location.search),
-    person = findTool(q.get("tool")),
-    view = person
-      ? "tool"
-      : q.has("compare")
-        ? "compare"
-        : q.has("method")
-          ? "method"
-          : "home";
+  const { path, query: q } = readRoute(location.pathname, location.search);
+  const person = findTool(q.get("tool"));
+  let view = "home";
+  if (person) view = "tool";
+  else if (q.has("compare")) view = "compare";
+  else if (q.has("method")) view = "method";
+  else if (Object.values(rankingPaths).includes(path)) view = "rankings";
+  else if (path === htiPath) view = "hti";
+  else if (path === "/dataset/") view = "dataset";
+  else if (path === "/about/") view = "about";
   const comparing = view === "compare";
-  const list = (person ? [person] : selected).filter((tool) => tool.npm);
-  const labels = {
-    npm: t("npm downloads", "npm 下载量"),
-    gh: t("GitHub stars", "GitHub 星标"),
-    vs: t("VS Code installs", "VS Code 安装量"),
-    brew: t("Homebrew · 30d", "Homebrew · 30天"),
-    py: t("PyPI · month", "PyPI · 月下载"),
+  const list = (person ? [person] : comparing ? selected : []).filter(
+    (tool) => tool.npm,
+  );
+  const labels = channelLabels();
+  const heading = {
+    home: t("AI coding agent adoption trends", "AI 编程工具趋势"),
+    compare:
+      selected.length === 2
+        ? selected.map(displayName).join(t(" vs ", " 对比 "))
+        : t("Compare agents", "工具对比"),
+    method: t("Methodology", "统计方法"),
+    dataset: t("AI coding agent dataset", "AI 编程工具数据集"),
+    about: t("About Harness Trends", "关于 Harness Trends"),
+    hti: t("Harness Trends Index (HTI)", "Harness Trends 综合指数（HTI）"),
+    rankings:
+      metric === "overall"
+        ? t("AI coding agent rankings", "AI 编程工具综合排行榜")
+        : metric === "momentum"
+          ? t("7-day HTI momentum", "7 天 HTI 增长势头")
+          : labels[metric] + t(" rankings", "排行榜"),
   };
-  const title = person
-    ? displayName(person)
-    : comparing
-      ? t("Compare agents", "工具对比")
-      : view === "method"
-        ? t("Methodology", "统计方法")
-        : t("AI coding agents", "AI 编程工具");
-  document.title = title + " · Harness Trends";
+  const title = person ? displayName(person) : heading[view];
+  document.title =
+    title +
+    (person ? t(" rankings and statistics", " 排名与统计") : "") +
+    " · Harness Trends";
   document.documentElement.lang = zh ? "zh-CN" : "en";
   $("#lang").textContent = t("中文", "EN");
+  $("#lang").href = localized(path, !zh) + location.search + location.hash;
+  $(".logo").href = url("/");
+  $("#resources").innerHTML = [
+    [htiPath, "HTI"],
+    ["/dataset/", t("Dataset", "数据集")],
+    ["/about/", t("About", "关于")],
+  ]
+    .map(([path, label]) => `<a href="${url(path)}">${label}</a>`)
+    .join("");
   $("nav").innerHTML = [
-    ["home", "./", t("Market brief", "市场简报")],
-    ["rankings", "./#rankings", t("Rankings", "排行榜")],
-    ["compare", `?compare&days=${days}`, t("Compare", "对比")],
-    ["method", "?method", t("Methodology", "统计方法")],
+    ["home", url("/"), t("Market brief", "市场简报")],
+    ["rankings", url("/rankings/"), t("Rankings", "排行榜")],
+    ["compare", withDays(url("/compare/")), t("Compare", "对比")],
+    ["method", url("/methodology/"), t("Methodology", "统计方法")],
   ]
     .map(
       ([k, u, l]) =>
@@ -329,15 +360,29 @@ function render() {
   if (rows.some((row) => Object.values(row).some((v) => v.error))) {
     main.innerHTML += `<p role="alert" class="down">${t("⚠ Some sources could not be refreshed. Affected counters show their last observation date.", "⚠ 部分来源更新失败，受影响的指标保留上次成功采集值并标注日期。")}</p>`;
   }
-  if (view === "home") {
+  if (["dataset", "about", "hti"].includes(view)) {
+    main.innerHTML += referenceContent(view);
+    return;
+  }
+  if (view === "home" || view === "rankings") {
     const monthly = rankings(rows, 30);
-    main.innerHTML +=
-      brief(monthly) + indexBrief(labels) + '<section id="rankings"></section>';
-    mountArea(monthly);
+    if (view === "home") main.innerHTML += brief(monthly) + indexBrief(labels);
+    else main.innerHTML += `<p class="findings">${rankingSummary(labels)}</p>`;
+    main.innerHTML += '<section id="rankings"></section>';
+    if (view === "home") mountArea(monthly);
     leaderboard(labels);
     main.insertAdjacentHTML(
       "beforeend",
-      `<details><summary>${t("All tools", "全部工具")} · ${rows.length}</summary><section class="directory">${rows.map((r) => toolLink(r)).join("")}</section></details><p class="caption">${t("Snapshot collected", "采集于")} ${data.date} UTC　<a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Data archive", "历史快照")} ↗</a></p>`,
+      `<div class="channel-links">${Object.entries({
+        overall: "HTI",
+        ...labels,
+        momentum: t("Momentum", "增长势头"),
+      })
+        .map(
+          ([key, label]) => `<a href="${url(rankingPaths[key])}">${label}</a>`,
+        )
+        .join("")}</div>
+      <details><summary>${t("All tools", "全部工具")} · ${rows.length}</summary><section class="directory">${rows.map((r) => toolLink(r)).join("")}</section></details><p class="caption">${t("Snapshot collected", "采集于")} ${data.date} UTC　<a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Data archive", "历史快照")} ↗</a></p>`,
     );
     const target = document.getElementById(location.hash.slice(1));
     if (target?.matches("#rankings, tbody tr")) {
@@ -353,17 +398,21 @@ function render() {
     return;
   }
   const entry = indexRows.find((r) => r.tool === person);
-  if (comparing) main.innerHTML += comparison(labels);
+  if (comparing)
+    main.innerHTML += comparisonSummary(labels) + comparison(labels);
   else {
-    main.innerHTML += indexDetail(entry) + rankHistory(entry);
+    main.innerHTML +=
+      `<p class="findings">${toolSummary(entry)}</p>` +
+      indexDetail(entry) +
+      rankHistory(entry);
   }
   if (list.length)
-    main.innerHTML += `<section><div class="line"><div><div class="muted">${comparing ? t("Selected npm downloads", "所选 npm 下载量") : t("npm downloads", "npm 下载量")}</div><strong>${num(sum(list.map(total)))}</strong></div><div class="muted">${date(days - 1)} — ${data.end}<br>${t("Daily downloads", "每日下载量")} · ${list.length + t(" npm packages", " 个 npm 包")}</div></div><div id="chart"></div><div class="legend">${list.map((r, j) => `<a href="?tool=${r.slug}&days=${days}"><i style="background:${colors[j]}"></i>${r.name} <b>${short(total(r))}</b></a>`).join("")}</div></section>`;
+    main.innerHTML += `<section><div class="line"><div><div class="muted">${comparing ? t("Selected npm downloads", "所选 npm 下载量") : t("npm downloads", "npm 下载量")}</div><strong>${num(sum(list.map(total)))}</strong></div><div class="muted">${date(days - 1)} — ${data.end}<br>${t("Daily downloads", "每日下载量")} · ${list.length + t(" npm packages", " 个 npm 包")}</div></div><div id="chart"></div><div class="legend">${list.map((r, j) => `<a href="${toolURL(r.slug)}"><i style="background:${colors[j]}"></i>${r.name} <b>${short(total(r))}</b></a>`).join("")}</div></section>`;
   if (person) {
     if (person.brew) {
       const brew = channelRankings(rows, "brew");
       const entry = brew.find((r) => r.tool === person);
-      main.innerHTML += `<section class="brew-stat"><div class="line"><h2>${t("Homebrew installs · 30 days", "Homebrew 近 30 天安装量")}</h2><a href="?channel=brew#row-${person.slug}">#${entry.rank} / ${brew.length} ↗</a></div><strong>${num(entry.count)}</strong><p>${entry.stale ? "⚠ " : ""}${entry.asof} · ${t("Excludes direct installers and other channels.", "不含官网安装脚本和其他渠道。")}</p></section>`;
+      main.innerHTML += `<section class="brew-stat"><div class="line"><h2>${t("Homebrew installs · 30 days", "Homebrew 近 30 天安装量")}</h2><a href="${rankingURL("brew")}#row-${person.slug}">#${entry.rank} / ${brew.length} ↗</a></div><strong>${num(entry.count)}</strong><p>${entry.stale ? "⚠ " : ""}${entry.asof} · ${t("Excludes direct installers and other channels.", "不含官网安装脚本和其他渠道。")}</p></section>`;
     }
     main.innerHTML +=
       "<h2>" +
@@ -378,7 +427,7 @@ function render() {
             k === "npm" && days !== 30
               ? rankings(rows, days).find((r) => r.tool === person).rank
               : channel.rank;
-          return `<div class="source"><a href="${v.url}">${l} ↗<small>${v.id}</small></a><a href="?channel=${k}&days=${days}#row-${person.slug}">#${rank} ↗</a><b>${num(k === "npm" ? total(person) : v.value)}<small>${v.error ? "⚠ " + t("Stale", "旧数据") : ""} ${k === "npm" ? data.end : v.asof}</small></b></div>`;
+          return `<div class="source"><a href="${v.url}">${l} ↗<small>${v.id}</small></a><a href="${rankingURL(k)}#row-${person.slug}">#${rank} ↗</a><b>${num(k === "npm" ? total(person) : v.value)}<small>${v.error ? "⚠ " + t("Stale", "旧数据") : ""} ${k === "npm" ? data.end : v.asof}</small></b></div>`;
         })
         .join("") +
       "</section>";
@@ -387,6 +436,15 @@ function render() {
     const ranked = rankings(list, days);
     main.innerHTML += `<h2>${t("npm rankings", "npm 排行榜")}</h2><div class="table"><table><thead><tr><th>#</th><th>${t("Tool", "工具")}</th><th>${labels.npm}</th><th>${t("Change", "环比")}</th><th>${t("Share", "份额")}</th></tr></thead><tbody>${ranked.map(({ tool: r, rank }) => `<tr><td>${rank}</td><td>${toolLink(r)}</td><td>${num(total(r))}</td><td>${delta(r)}</td><td>${all ? ((100 * total(r)) / all).toFixed(2) + "%" : "—"}</td></tr>`).join("")}</tbody></table></div><p>${t("Share uses all tracked npm downloads.", "份额按全部跟踪的 npm 包下载量计算。")}</p>`;
   }
+  if (comparing && selected.length === 2) {
+    const histories = selected.map((tool) =>
+      indexRows.find((r) => r.tool === tool),
+    );
+    main.innerHTML += histories
+      .map((entry) => rankHistory(entry, displayName(entry.tool)))
+      .join("");
+  }
+  main.innerHTML += pairLinks(person);
   plot(list);
   window.onresize = () => plot(list);
 }
@@ -409,25 +467,29 @@ document.onclick = (e) => {
     row.querySelector("a").focus({ preventScroll: true });
     return;
   }
-  if (b.id === "lang") {
-    zh = !zh;
-    localStorage.language = zh ? "zh" : "en";
-  }
   if (b.dataset.days) days = Number(b.dataset.days);
+  const q = new URLSearchParams(location.search);
   if (b.dataset.pick) {
     const r = rows.find((r) => r.slug === b.dataset.pick);
     selected = selected.includes(r)
       ? selected.filter((x) => x !== r)
       : [...selected, r];
+    if (days !== 30) q.set("days", days);
+    const slugs = selected.map((r) => r.slug);
+    const path = comparisonPath(slugs);
+    if (path === "/compare/") q.set("compare", slugs.join(","));
+    else q.delete("compare");
+    if (location.pathname !== url(path)) {
+      location.assign(url(path) + (q.size ? "?" + q : ""));
+      return;
+    }
   }
-  const q = new URLSearchParams(location.search);
-  if (q.has("compare")) q.set("compare", selected.map((r) => r.slug).join(","));
-  if ($("main").classList.contains("homePage")) q.set("channel", metric);
+  if (main.classList.contains("homePage")) q.set("channel", metric);
   q.set("days", days);
   history.replaceState(null, "", "?" + q + location.hash);
   render();
 };
-fetch("data.json")
+fetch("/data.json")
   .then((r) => r.json())
   .then((d) => {
     data = d;
@@ -436,7 +498,7 @@ fetch("data.json")
       slug: toolSlug(name),
       ...v,
     }));
-    const q = new URLSearchParams(location.search);
+    const { query: q, path } = readRoute(location.pathname, location.search);
     indexRows = indexChanges(harnessIndex(rows), snapshots, data.date);
     if (
       ["overall", "momentum", "npm", "brew", "gh", "vs", "py"].includes(
@@ -446,13 +508,31 @@ fetch("data.json")
       metric = q.get("channel");
     if ([7, 30, 90, 365].includes(+q.get("days"))) {
       days = +q.get("days");
-      if (!q.has("channel")) metric = "npm";
+      if (path === "/" && !q.has("channel")) metric = "npm";
     }
     selected = [
       ...new Set(
         (q.get("compare") || "").split(",").map(findTool).filter(Boolean),
       ),
     ].slice(0, 6);
+    // Shared links from the original single-page dashboard still use query parameters.
+    if (path === "/" && document.querySelector('link[rel="canonical"]')) {
+      const tool = findTool(q.get("tool"));
+      let target;
+      if (tool) target = toolPath(tool.slug);
+      else if (q.has("compare"))
+        target = comparisonPath(selected.map((r) => r.slug));
+      else if (q.has("method")) target = "/methodology/";
+      else if (q.has("channel") || q.has("days")) target = rankingPaths[metric];
+      if (target) {
+        q.delete("tool");
+        q.delete("method");
+        q.delete("channel");
+        if (target !== "/compare/") q.delete("compare");
+        location.replace(url(target) + (q.size ? "?" + q : "") + location.hash);
+        return;
+      }
+    }
     if (!selected.length) selected = rows.slice(0, 3);
     csv = ["tool,channel,date,value,stale"];
     for (const r of rows)
@@ -471,6 +551,12 @@ fetch("data.json")
     render();
   })
   .catch((e) => {
-    main.textContent = "Data unavailable · 数据暂不可用";
+    if (!main.querySelector("h1"))
+      main.textContent = "Data unavailable · 数据暂不可用";
+    else
+      main.insertAdjacentHTML(
+        "afterbegin",
+        `<p class="down" role="alert">${t("Showing the published snapshot. Interactive updates are unavailable.", "当前展示发布时的快照，交互更新暂不可用。")}</p>`,
+      );
     console.error(e);
   });

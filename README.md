@@ -6,11 +6,13 @@ A bilingual dashboard of public distribution counters for AI coding agents. No p
 
 ## Run locally
 
-Use Python 3.10 or later. The committed snapshot works offline.
+Use Python 3.10+, Node.js 20+ and Google Chrome with Chinese fonts. Build from a full Git checkout to include dated snapshots. The generated site works offline.
 
 ```sh
 python3 -m unittest
-python3 -m http.server 8000 -d site
+npm ci --ignore-scripts
+npm run build
+python3 -m http.server 8000 -d dist
 ```
 
 ## Collection

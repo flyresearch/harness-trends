@@ -24,11 +24,16 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 collect.py
       - run: |
-          node history.js
           python3 -m unittest
           node --check site/app.js
           node --check site/brief.js
           node --test test_metrics.js test_icons.js
+      - name: Build bilingual pages, datasets and share cards
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          npm ci --ignore-scripts
+          npm run build
       - if: github.event_name != 'push'
         run: |
           git config user.name 'github-actions[bot]'
@@ -41,7 +46,7 @@ jobs:
           fi
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: dist
   deploy:
     needs: build
     runs-on: ubuntu-latest

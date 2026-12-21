@@ -226,11 +226,12 @@ test("tool pages show current scores when the history script fails", async () =>
       documentElement: {},
       querySelector: (selector) => {
         if (selector === "main") return main;
-        if (selector === "#chart") return null;
+        if (selector === "#chart" || selector === 'link[rel="canonical"]')
+          return null;
         return {};
       },
     },
-    location: { search: "?tool=agy" },
+    location: { pathname: "/", hash: "", search: "?tool=agy" },
     localStorage: {},
     window: {},
     URLSearchParams,
@@ -239,7 +240,7 @@ test("tool pages show current scores when the history script fails", async () =>
     fetch: async () => ({ json: async () => require("./site/data.json") }),
     console,
   });
-  for (const file of ["metrics", "brief", "app"]) {
+  for (const file of ["metrics", "brief", "routes", "content", "app"]) {
     await vm.runInContext(
       readFileSync("site/" + file + ".js", "utf8"),
       context,

@@ -926,3 +926,49 @@ th.asof {
 .top-index .row {
   gap: 8px;
 }
+#resources, .channel-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.channel-links {
+  margin: 22px 0;
+  font-size: 14px;
+}
+.pair-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 0 28px;
+}
+.pair-links a {
+  border-top: 1px solid var(--border);
+  padding: 14px 0;
+}
+.findings {
+  max-width: 90ch;
+  line-height: 1.65;
+}
+.rankingsPage .rank-heading {
+  margin-top: 24px;
+}
+#lang {
+  font-weight: 600;
+}
+.comparePage h1, .toolPage h1 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .comparePage > .line:has(h1), .toolPage > .line:has(h1) {
+    display: block;
+  }
+  main:not(.homePage) h1 {
+    font-size: 32px;
+    margin-bottom: 12px;
+  }
+  .channel-links, #resources {
+    gap: 10px;
+  }
+  .rankingsPage .rank-heading {
+    display: block;
+  }
+}
