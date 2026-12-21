@@ -573,6 +573,28 @@ summary:hover {
 .table {
   overflow: auto;
 }
+.comparison :is(th, td) {
+  padding: 12px 10px;
+  white-space: nowrap;
+  text-align: right;
+  font-weight: 400;
+}
+.comparison th:first-child {
+  width: auto;
+  text-align: left;
+  font-weight: 600;
+}
+.comparison tbody th {
+  background: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  text-transform: none;
+  border-top: 1px solid var(--border);
+}
+.comparison small {
+  display: block;
+  font-size: 12px;
+}
 .controls {
   margin-bottom: 12px;
 }

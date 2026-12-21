@@ -104,13 +104,42 @@ function plot(list) {
     $("#guide").removeAttribute("d");
   };
 }
+function findTool(id) {
+  if (id) return rows.find((r) => r.slug === id || commands[r.slug] === id);
+}
+
+function comparison(labels) {
+  const choices = rows.map((tool) => {
+    const picked = selected.includes(tool);
+    const disabled = picked ? selected.length === 1 : selected.length >= 6;
+    return `<button data-pick="${tool.slug}" aria-pressed="${picked}" ${disabled ? "disabled" : ""}>${displayName(tool)}</button>`;
+  });
+  const channels = Object.keys(labels).filter((key) =>
+    selected.some((tool) => tool[key]),
+  );
+  const headers = channels.map((key) => {
+    const label = key === "npm" ? t(`npm · ${days} days`, `npm · ${days}天`) : labels[key];
+    return `<th scope="col">${label}</th>`;
+  });
+  const body = selected.map((tool) => {
+    const cells = channels.map((key) => {
+      const source = tool[key];
+      if (!source) return "<td>—</td>";
+      const value = key === "npm" ? total(tool) : source.value;
+      const asof = key === "npm" ? data.end : source.asof;
+      return `<td>${num(value)}<small>${source.error ? "⚠ " : ""}${asof}</small></td>`;
+    });
+    return `<tr><th scope="row">${toolLink(tool)}</th>${cells.join("")}</tr>`;
+  });
+  return `<p>${t(`Select up to 6 of ${rows.length} tools. The time range applies only to npm downloads.`, `从 ${rows.length} 个工具中最多选择 6 个。时间范围仅适用于 npm 下载量。`)}</p>
+    <section class="choices">${choices.join("")}</section>
+    <div class="table comparison"><table><thead><tr><th scope="col">${t("Tool", "工具")}</th>${headers.join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>
+    <p class="caption">${t("Each channel uses its own reporting window. A dash means the channel is untracked.", "各渠道按各自统计周期展示。横线表示未跟踪该渠道。")}</p>`;
+}
+
 function render() {
   const q = new URLSearchParams(location.search),
-    person = rows.find(
-      (r) =>
-        r.slug === q.get("tool") ||
-        (q.has("tool") && commands[r.slug] === q.get("tool")),
-    ),
+    person = findTool(q.get("tool")),
     view = person
       ? "tool"
       : q.has("compare")
@@ -118,16 +147,8 @@ function render() {
         : q.has("method")
           ? "method"
           : "home";
-  const comparing = view === "compare",
-    npm = rows.filter((r) => r.npm).sort((a, b) => total(b) - total(a)),
-    all = sum(npm.map(total));
-  const list = person
-    ? person.npm
-      ? [person]
-      : []
-    : comparing
-      ? selected
-      : npm.slice(0, 4);
+  const comparing = view === "compare";
+  const list = (person ? [person] : selected).filter((tool) => tool.npm);
   const labels = {
     npm: t("npm downloads", "npm 下载量"),
     gh: t("GitHub stars", "GitHub 星标"),
@@ -189,14 +210,13 @@ function render() {
     return;
   }
   if (view === "method") {
-    main.innerHTML += `<article><h2>${t("What counts as a download?", "下载量代表什么？")}</h2><p>${t("The market brief covers 30 days. The chart shows rolling seven-day shares over 90 days, grouping packages outside the top four by 30-day downloads. Rankings use their own selected period. Share Δ measures the change in percentage points. Each mini chart uses its own scale. We sum daily downloads of each listed npm package. Automated builds, updates and repeat installs all contribute. Direct binaries and platform-specific packages are excluded. Sample share divides one package’s total by downloads of all tracked npm packages, even when comparing a subset. It cannot measure active users or market share.", "简报覆盖近 30 天。面积图展示近 90 天的 7 天滚动份额，近 30 天排名前四之外的包合并为其他。排行榜可独立切换周期，份额变化以百分点计，迷你趋势图各自使用独立刻度。汇总所列 npm 主包每日下载量，包括自动构建、更新和重复下载，不含直接下载的二进制文件及平台子包。样本占比分母始终为全部样本主包同期下载总量。无法据此推算活跃用户或真实市场份额。")}</p><p>${t("Change compares the preceding equal period. A dash means no baseline or zero denominator. Daily series use the latest complete npm window. Early zeros may predate a package launch. Registry reporting anomalies can distort trends.", "环比采用前一等长周期。缺少基期或分母为零时显示横线。使用 npm 最近完整窗口，早期零值可能早于包发布。注册表统计异常可能影响趋势。")}</p><h2>${t("Five separate channels", "五个独立渠道")}</h2><p>${t("GitHub stars and Marketplace installs are cumulative counters. Some extensions serve a broader product family. Homebrew counts rolling 30-day installs. Antigravity CLI (agy) uses the antigravity-cli cask. It excludes the IDE, desktop app and direct installers. Tools without npm counters are omitted from npm rankings and comparisons. PyPI uses the PyPI Stats last-month figure. Kimi Code and the legacy Python CLI are tracked separately. We never add these channels together.", "GitHub 星标和扩展市场安装数为累计值，部分扩展覆盖整个产品系列。Homebrew 取近 30 天安装量。Antigravity CLI（agy）仅统计 antigravity-cli，不含 IDE、桌面应用或官网脚本安装。未跟踪 npm 的工具不参与 npm 排名和对比。PyPI 取 PyPI Stats 上月窗口。Kimi Code 与旧 Python CLI 分列，各渠道独立统计。")}</p><p>${t("Updated daily at 10:21 UTC. An incomplete npm batch blocks publication. Other missing counters retain the last successful observation with its date and a warning. Choose a tool to inspect sources.", "每日 UTC 10:21 计划采集。npm 样本不完整则保留上一版。其他渠道失败时标记旧数据及日期。点击工具名可查原始来源。")}</p><a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Snapshot history", "历史快照")} ↗</a><h2>${t("Product identification", "产品标识")}</h2><p>${t("Harness Trends is independent. Icons identify the tools or their publishers. All marks belong to their respective owners. No endorsement is implied.", "Harness Trends 独立运营。图标用于识别工具或其发布方，商标归各自权利人所有，不代表官方背书。")} <a href="https://github.com/flyresearch/harness-trends/blob/main/ICONS.md">${t("Sources and notices", "图标来源与声明")} ↗</a></p></article>`;
+    main.innerHTML += `<article><h2>${t("What counts as a download?", "下载量代表什么？")}</h2><p>${t("The market brief covers 30 days. The chart shows rolling seven-day shares over 90 days, grouping packages outside the top four by 30-day downloads. Rankings use their own selected period. Share Δ measures the change in percentage points. Each mini chart uses its own scale. We sum daily downloads of each listed npm package. Automated builds, updates and repeat installs all contribute. Direct binaries and platform-specific packages are excluded. Sample share divides one package’s total by downloads of all tracked npm packages, even when comparing a subset. It cannot measure active users or market share.", "简报覆盖近 30 天。面积图展示近 90 天的 7 天滚动份额，近 30 天排名前四之外的包合并为其他。排行榜可独立切换周期，份额变化以百分点计，迷你趋势图各自使用独立刻度。汇总所列 npm 主包每日下载量，包括自动构建、更新和重复下载，不含直接下载的二进制文件及平台子包。样本占比分母始终为全部样本主包同期下载总量。无法据此推算活跃用户或真实市场份额。")}</p><p>${t("Change compares the preceding equal period. A dash means no baseline or zero denominator. Daily series use the latest complete npm window. Early zeros may predate a package launch. Registry reporting anomalies can distort trends.", "环比采用前一等长周期。缺少基期或分母为零时显示横线。使用 npm 最近完整窗口，早期零值可能早于包发布。注册表统计异常可能影响趋势。")}</p><h2>${t("Five separate channels", "五个独立渠道")}</h2><p>${t("GitHub stars and Marketplace installs are cumulative counters. Some extensions serve a broader product family. Homebrew counts rolling 30-day installs. Antigravity CLI (agy) uses the antigravity-cli cask. It excludes the IDE, desktop app and direct installers. Compare shows each tool’s tracked channels. Only tools with npm data appear in npm charts and rankings. PyPI uses the PyPI Stats last-month figure. Kimi Code and the legacy Python CLI are tracked separately. We never add these channels together.", "GitHub 星标和扩展市场安装数为累计值，部分扩展覆盖整个产品系列。Homebrew 取近 30 天安装量。Antigravity CLI（agy）仅统计 antigravity-cli，不含 IDE、桌面应用或官网脚本安装。对比页展示各工具已跟踪的渠道。npm 图表和排名仅包含有 npm 数据的工具。PyPI 取 PyPI Stats 上月窗口。Kimi Code 与旧 Python CLI 分列，各渠道独立统计。")}</p><p>${t("Updated daily at 10:21 UTC. An incomplete npm batch blocks publication. Other missing counters retain the last successful observation with its date and a warning. Choose a tool to inspect sources.", "每日 UTC 10:21 计划采集。npm 样本不完整则保留上一版。其他渠道失败时标记旧数据及日期。点击工具名可查原始来源。")}</p><a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Snapshot history", "历史快照")} ↗</a><h2>${t("Product identification", "产品标识")}</h2><p>${t("Harness Trends is independent. Icons identify the tools or their publishers. All marks belong to their respective owners. No endorsement is implied.", "Harness Trends 独立运营。图标用于识别工具或其发布方，商标归各自权利人所有，不代表官方背书。")} <a href="https://github.com/flyresearch/harness-trends/blob/main/ICONS.md">${t("Sources and notices", "图标来源与声明")} ↗</a></p></article>`;
     return;
   }
-  main.innerHTML += `<p>${comparing ? t(`Compare the ${npm.length} tools with npm data. Downloads include repeat installs and automation.`, `可对比 ${npm.length} 个有 npm 数据的工具。下载量包含重复安装及自动化请求。`) : t(`Track distribution across ${rows.length} tools and 5 channels.`, `跟踪 ${rows.length} 个工具、5 个渠道。`)}</p>`;
-  if (comparing)
-    main.innerHTML += `<section class="choices">${npm.map((r) => `<button data-pick="${r.slug}" aria-pressed="${list.includes(r)}" ${list.includes(r) ? (list.length === 1 ? "disabled" : "") : list.length >= 6 ? "disabled" : ""}>${r.name}</button>`).join("")}</section>`;
+  if (comparing) main.innerHTML += comparison(labels);
+  else main.innerHTML += `<p>${t(`Track distribution across ${rows.length} tools and 5 channels.`, `跟踪 ${rows.length} 个工具、5 个渠道。`)}</p>`;
   if (list.length)
-    main.innerHTML += `<section><div class="line"><div><div class="muted">${comparing ? t("Selected npm downloads", "所选 npm 下载量") : t("npm downloads", "npm 下载量")}</div><strong>${num(person || comparing ? sum(list.map(total)) : all)}</strong></div><div class="muted">${date(days - 1)} — ${data.end}<br>${t("Daily downloads", "每日下载量")} · ${view === "home" ? t("Top 4 shown", "展示前四名") : list.length + t(" selected", " 个工具")}</div></div><div id="chart"></div><div class="legend">${list.map((r, j) => `<a href="?tool=${r.slug}&days=${days}"><i style="background:${colors[j]}"></i>${r.name} <b>${short(total(r))}</b></a>`).join("")}</div></section>`;
+    main.innerHTML += `<section><div class="line"><div><div class="muted">${comparing ? t("Selected npm downloads", "所选 npm 下载量") : t("npm downloads", "npm 下载量")}</div><strong>${num(sum(list.map(total)))}</strong></div><div class="muted">${date(days - 1)} — ${data.end}<br>${t("Daily downloads", "每日下载量")} · ${list.length + t(" npm packages", " 个 npm 包")}</div></div><div id="chart"></div><div class="legend">${list.map((r, j) => `<a href="?tool=${r.slug}&days=${days}"><i style="background:${colors[j]}"></i>${r.name} <b>${short(total(r))}</b></a>`).join("")}</div></section>`;
   if (person) {
     if (person.brew) {
       const brew = channelRankings(rows, "brew");
@@ -215,9 +235,10 @@ function render() {
         })
         .join("") +
       "</section>";
-  } else {
+  } else if (list.length) {
+    const all = sum(rows.filter((r) => r.npm).map(total));
     const ranked = list.slice().sort((a, b) => total(b) - total(a));
-    main.innerHTML += `<h2>${t("Rankings", "排行榜")}</h2><div class="table"><table><thead><tr><th>#</th><th>${t("Tool", "工具")}</th><th>${labels.npm}</th><th>${t("Change", "环比")}</th><th>${t("Share", "份额")}</th></tr></thead><tbody>${ranked.map((r, i) => `<tr><td>${i + 1}</td><td>${toolLink(r)}</td><td>${num(total(r))}</td><td>${delta(r)}</td><td>${((100 * total(r)) / all).toFixed(2)}%</td></tr>`).join("")}</tbody></table></div><p>${t("Share uses all tracked npm downloads.", "份额按全部跟踪的 npm 包下载量计算。")}</p>`;
+    main.innerHTML += `<h2>${t("npm rankings", "npm 排行榜")}</h2><div class="table"><table><thead><tr><th>#</th><th>${t("Tool", "工具")}</th><th>${labels.npm}</th><th>${t("Change", "环比")}</th><th>${t("Share", "份额")}</th></tr></thead><tbody>${ranked.map((r, i) => `<tr><td>${i + 1}</td><td>${toolLink(r)}</td><td>${num(total(r))}</td><td>${delta(r)}</td><td>${all ? ((100 * total(r)) / all).toFixed(2) + "%" : "—"}</td></tr>`).join("")}</tbody></table></div><p>${t("Share uses all tracked npm downloads.", "份额按全部跟踪的 npm 包下载量计算。")}</p>`;
   }
   plot(list);
   window.onresize = () => plot(list);
@@ -275,7 +296,7 @@ fetch("data.json")
       ...new Set(
         (q.get("compare") || "")
           .split(",")
-          .map((s) => rows.find((r) => r.slug === s && r.npm))
+          .map(findTool)
           .filter(Boolean),
       ),
     ].slice(0, 6);
