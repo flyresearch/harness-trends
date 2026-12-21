@@ -1,3 +1,6 @@
+const historyAvailable =
+  typeof indexHistory === "object" && indexHistory !== null;
+const snapshots = historyAvailable ? indexHistory : {};
 const $ = (s) => document.querySelector(s),
   main = $("main"),
   colors = ["#234e50", "#c15b34", "#987223", "#567998", "#944276", "#638934"];
@@ -114,7 +117,9 @@ function indexTable(tools) {
     ["week", t("7D rank Δ", "7天名次变化")],
     ["month", t("30D rank Δ", "30天名次变化")],
   ].filter(([key]) =>
-    indexRows.some((r) => tools.includes(r.tool) && r[key] !== null),
+    indexRows.some(
+      (r) => tools.includes(r.tool) && (r[key] !== null || r[key + "Issue"]),
+    ),
   );
   const headings = [
     t("Tool", "工具"),
@@ -132,7 +137,7 @@ function indexTable(tools) {
       ${dimensions()
         .map(([key]) => `<td>${indexScore(entry[key])}</td>`)
         .join("")}
-      ${changes.map(([key]) => `<td>${signed(entry[key])}</td>`).join("")}</tr>`;
+      ${changes.map(([key]) => `<td>${rankChange(entry, key)}</td>`).join("")}</tr>`;
   });
   return `<section><div class="line"><h2>Harness Trends Index</h2><a href="?method">${t("Methodology", "统计方法")} ↗</a></div>
     <div class="table comparison"><table><thead><tr>${headings.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div>
@@ -145,20 +150,20 @@ function indexDetail(entry) {
       `<div><small>${label}</small><b>${indexScore(entry[key])}</b></div>`,
   );
   const changes = [
-    [7, entry.week],
-    [30, entry.month],
-  ].filter(([, value]) => value !== null);
+    [7, "week"],
+    [30, "month"],
+  ].filter(([, key]) => entry[key] !== null || entry[key + "Issue"]);
   return `<section class="index-detail">
     <div class="line"><h2>Harness Trends Index</h2><a href="?channel=overall#row-${entry.tool.slug}">#${entry.rank} / ${indexRows.length} ↗</a></div>
     <div class="line"><strong>${indexScore(entry.score)}${entry.stale ? " ⚠" : ""}</strong><span>${t("Coverage", "覆盖度")} ${entry.coverage}/3</span></div>
     <div class="dimensions">${scores.join("")}</div>
-    ${changes.map(([n, value]) => `<p>${n}${t("D rank change", "天名次变化")} ${signed(value)}</p>`).join("")}
+    ${changes.map(([n, key]) => `<p>${n}${t("D rank change", "天名次变化")} ${rankChange(entry, key)}</p>`).join("")}
     <p class="caption">${t("Weights are 60% / 20% / 20%. Missing dimensions score 50.", "权重依次为 60% / 20% / 20%，缺失维度计 50 分。")} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>
   </section>`;
 }
 
 function indexSeries(entry) {
-  const observations = Object.entries(indexHistory)
+  const observations = Object.entries(snapshots)
     .filter(([day, items]) => day < data.date && items[entry.tool.name])
     .map(([day, items]) => [day, items[entry.tool.name]])
     .sort(([a], [b]) => a.localeCompare(b));
@@ -178,7 +183,14 @@ function rankHistory(entry) {
     return {
       x,
       y,
-      label: day + " · #" + item.rank + " · HTI " + indexScore(item.score),
+      label:
+        day +
+        " · #" +
+        item.rank +
+        " · HTI " +
+        indexScore(item.score) +
+        (item.stale ? t(" ⚠ Stale", " ⚠ 旧数据") : ""),
+      stale: item.stale,
     };
   });
   const title = t("Overall rank history", "综合排名走势");
@@ -187,7 +199,7 @@ function rankHistory(entry) {
     <text x="0" y="17">#1</text><text x="0" y="125">#${bottom}</text>
     <text x="35" y="148">${first}</text><text x="765" y="148" text-anchor="end">${data.date}</text>
     <polyline fill="none" stroke="currentColor" stroke-width="2" points="${points.map((p) => p.x + "," + p.y).join(" ")}"/>
-    ${points.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="currentColor"><title>${p.label}</title></circle>`).join("")}
+    ${points.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${p.stale ? "var(--accent)" : "currentColor"}"><title>${p.label}</title></circle>`).join("")}
     </svg></section>`;
 }
 
@@ -205,26 +217,28 @@ function indexBrief(labels) {
     leaders.push(
       `<a href="?tool=${rising.tool.slug}"><small>${t("Biggest 7D rise", "7天名次上升最多")}</small><b>${displayName(rising.tool)} +${rising.week}</b></a>`,
     );
-  const top = indexRows.slice(0, 10).map((entry) => {
-    const values = indexSeries(entry);
-    const first = Date.parse(values[0][0]);
-    const span = Date.parse(data.date) - first;
-    const line =
-      values.length > 1
-        ? `<svg viewBox="0 0 100 32" aria-label="${t("HTI history", "HTI 走势")}" role="img"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${values.map(([day, item]) => (100 * (Date.parse(day) - first)) / span + "," + (31 - item.score * 0.3)).join(" ")}"/></svg>`
-        : "";
-    return `<div class="row"><small>#${entry.rank}</small>${toolLink(entry.tool)}${line}<b>${indexScore(entry.score)}</b></div>`;
-  });
+  const top = indexRows
+    .filter((r) => r.rank <= 10)
+    .map((entry) => {
+      const values = indexSeries(entry);
+      const first = Date.parse(values[0][0]);
+      const span = Date.parse(data.date) - first;
+      const line =
+        values.length > 1
+          ? `<svg viewBox="0 0 100 32" aria-label="${t("HTI history", "HTI 走势")}" role="img"><polyline fill="none" stroke="currentColor" stroke-width="2" points="${values.map(([day, item]) => (100 * (Date.parse(day) - first)) / span + "," + (31 - item.score * 0.3)).join(" ")}"/></svg>`
+          : "";
+      return `<div class="row"><small>#${entry.rank}</small>${toolLink(entry.tool)}${line}<b>${indexScore(entry.score)}${entry.stale ? " ⚠" : ""}</b></div>`;
+    });
   return `<section class="leaders">${leaders.join("")}</section>
     <details><summary>${t("Harness Trends Index · Top 10", "Harness Trends Index · 前十名")}</summary><div class="top-index">${top.join("")}</div></details>`;
 }
 
 function indexMethod() {
   return `<h2>Harness Trends Index · v1</h2>
-    <p>${t("HTI measures relative visibility across the tracked tools. For each channel, sort counts from highest to lowest. With N tools and average tied rank R, the percentile is 100 × (N − R) / (N − 1). A single observation scores 50.", "HTI 衡量工具在跟踪样本中的相对表现。每个渠道按数值降序排列，样本数为 N，并列取平均名次 R。百分位得分为 100 × (N − R) / (N − 1)。仅有一个样本时计 50 分。")}</p>
+    <p>${t("HTI measures relative visibility across the tracked tools. For each channel, sort counts from highest to lowest. Tied counts share a displayed rank (1, 1, 3). With N tools and average tied rank R, the percentile is 100 × (N − R) / (N − 1). A single observation scores 50.", "HTI 衡量工具在跟踪样本中的相对表现。每个渠道按数值降序排列，样本数为 N，并列时展示相同名次（1、1、3），计算得分取平均名次 R。百分位得分为 100 × (N − R) / (N − 1)。仅有一个样本时计 50 分。")}</p>
     <p>${t("Distribution uses the highest percentile across npm (30 days), Homebrew (30 days) and PyPI (last month). Community uses GitHub stars. Ecosystem uses VS Code installs. HTI = 0.60 × distribution + 0.20 × community + 0.20 × ecosystem. Changing the npm view leaves this window fixed.", "分发取 npm 近 30 天、Homebrew 近 30 天、PyPI 月下载量三项百分位中的最高值。社区采用 GitHub 星标，生态采用 VS Code 安装量。HTI = 0.60 × 分发 + 0.20 × 社区 + 0.20 × 生态。切换 npm 周期时，指数仍用固定窗口。")}</p>
     <p>${t("Coverage counts observed dimensions out of three. Missing dimensions show a dash and contribute 50 before weighting. Small samples and more distribution channels can favor a tool. A warning marks retained counters. Equal scores at six decimals share a rank. Displayed scores round to one decimal.", "覆盖度统计三个维度中有数据的个数。缺失维度显示横线，按 50 分加权。样本较小或分发渠道较多可能使工具得分偏高。警告标记沿用的旧数据。得分保留六位小数后相同则并列，页面展示一位小数。")}</p>
-    <p>${t("We recalculate up to 90 days of history using the last snapshot per UTC date and that day’s catalog. Rank change is earlier rank minus current rank. Momentum ranks the seven-day HTI point change. Missing comparison dates have no change estimate. Catalog changes can move ranks.", "使用每个 UTC 日期最后一份快照及当天目录，重算最多 90 天的历史。名次变化为此前名次减去当前名次，增长势头按 7 天 HTI 分差排名。缺少对应日期快照时不估算变化。样本调整也会影响排名。")}</p>`;
+    <p>${t("We recalculate up to 90 days of history using the last snapshot per UTC date and that day’s catalog. Rank change is earlier rank minus current rank. Momentum ranks the seven-day HTI point change. We skip changes if either snapshot is missing, uses stale counters or covers a different set of channels. Catalog changes can move ranks.", "使用每个 UTC 日期最后一份快照及当天目录，重算最多 90 天的历史。名次变化为此前名次减去当前名次，增长势头按 7 天 HTI 分差排名。缺少快照、任一端含旧数据或工具的跟踪渠道发生变化时，跳过该时段的计算。样本调整也会影响排名。")}</p>`;
 }
 
 function comparison(labels) {
@@ -309,6 +323,9 @@ function render() {
   ) {
     main.innerHTML += `<p role="alert" class="down">${t("Delayed update. Check the dates before using this snapshot.", "数据更新延迟，请核对采集日期和下载统计截止日。")}</p>`;
   }
+  if (!historyAvailable) {
+    main.innerHTML += `<p role="alert" class="down">${t("HTI history is unavailable. Current scores are still available.", "HTI 历史数据暂不可用，当前得分可正常查看。")}</p>`;
+  }
   if (rows.some((row) => Object.values(row).some((v) => v.error))) {
     main.innerHTML += `<p role="alert" class="down">${t("⚠ Some sources could not be refreshed. Affected counters show their last observation date.", "⚠ 部分来源更新失败，受影响的指标保留上次成功采集值并标注日期。")}</p>`;
   }
@@ -367,8 +384,8 @@ function render() {
       "</section>";
   } else if (list.length) {
     const all = sum(rows.filter((r) => r.npm).map(total));
-    const ranked = list.slice().sort((a, b) => total(b) - total(a));
-    main.innerHTML += `<h2>${t("npm rankings", "npm 排行榜")}</h2><div class="table"><table><thead><tr><th>#</th><th>${t("Tool", "工具")}</th><th>${labels.npm}</th><th>${t("Change", "环比")}</th><th>${t("Share", "份额")}</th></tr></thead><tbody>${ranked.map((r, i) => `<tr><td>${i + 1}</td><td>${toolLink(r)}</td><td>${num(total(r))}</td><td>${delta(r)}</td><td>${all ? ((100 * total(r)) / all).toFixed(2) + "%" : "—"}</td></tr>`).join("")}</tbody></table></div><p>${t("Share uses all tracked npm downloads.", "份额按全部跟踪的 npm 包下载量计算。")}</p>`;
+    const ranked = rankings(list, days);
+    main.innerHTML += `<h2>${t("npm rankings", "npm 排行榜")}</h2><div class="table"><table><thead><tr><th>#</th><th>${t("Tool", "工具")}</th><th>${labels.npm}</th><th>${t("Change", "环比")}</th><th>${t("Share", "份额")}</th></tr></thead><tbody>${ranked.map(({ tool: r, rank }) => `<tr><td>${rank}</td><td>${toolLink(r)}</td><td>${num(total(r))}</td><td>${delta(r)}</td><td>${all ? ((100 * total(r)) / all).toFixed(2) + "%" : "—"}</td></tr>`).join("")}</tbody></table></div><p>${t("Share uses all tracked npm downloads.", "份额按全部跟踪的 npm 包下载量计算。")}</p>`;
   }
   plot(list);
   window.onresize = () => plot(list);
@@ -420,7 +437,7 @@ fetch("data.json")
       ...v,
     }));
     const q = new URLSearchParams(location.search);
-    indexRows = indexChanges(harnessIndex(rows), indexHistory, data.date);
+    indexRows = indexChanges(harnessIndex(rows), snapshots, data.date);
     if (
       ["overall", "momentum", "npm", "brew", "gh", "vs", "py"].includes(
         q.get("channel"),

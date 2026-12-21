@@ -144,3 +144,109 @@ test("HTI changes require exact UTC dates and compare the same tool", () => {
     [["A", 2]],
   );
 });
+
+test("display ranks agree across tied channel counts and HTI sources", () => {
+  const { channelRankings } = require("./site/metrics");
+  const tools = [10, 10, 5].map((value, i) => ({
+    ...pkg(String(i), 1, value),
+    brew: { value },
+    gh: { value },
+    vs: { value },
+    py: { value },
+  }));
+  const index = harnessIndex(tools);
+  for (const key of ["npm", "brew", "gh", "vs", "py"]) {
+    const rows =
+      key === "npm" ? rankings(tools, 30) : channelRankings(tools, key);
+    assert.deepEqual(
+      rows.map((r) => r.rank),
+      [1, 1, 3],
+    );
+    assert.deepEqual(
+      index.map((r) => r.channels[key].rank),
+      [1, 1, 3],
+    );
+    assert.equal(index[0].channels[key].score, 75);
+  }
+});
+
+test("stale endpoints and changed channels suppress only affected comparisons", () => {
+  const index = harnessIndex([
+    { name: "A", brew: { value: 90 } },
+    { name: "B", brew: { value: 80, error: "timeout" } },
+    { name: "C", brew: { value: 70 } },
+    { name: "D", brew: { value: 60 } },
+  ]);
+  const old = {
+    rank: 4,
+    score: 20,
+    coverage: 1,
+    channelSet: "brew",
+    stale: false,
+  };
+  const changes = indexChanges(
+    index,
+    {
+      "2026-12-14": {
+        A: { ...old, stale: true },
+        B: old,
+        C: { ...old, channelSet: "py" },
+        D: old,
+      },
+      "2026-11-21": {
+        A: old,
+        B: old,
+        C: { ...old, coverage: 2 },
+        D: { ...old, stale: true },
+      },
+    },
+    "2026-12-21",
+  );
+  assert.deepEqual(
+    changes.map((r) => [r.week, r.weekIssue, r.month, r.monthIssue]),
+    [
+      [null, "stale", 3, null],
+      [null, "stale", null, "stale"],
+      [null, "coverage", null, "coverage"],
+      [0, null, null, "stale"],
+    ],
+  );
+  assert.deepEqual(
+    momentum(changes).map((r) => r.tool.name),
+    ["D"],
+  );
+});
+
+test("tool pages show current scores when the history script fails", async () => {
+  const vm = require("node:vm");
+  const { readFileSync } = require("node:fs");
+  const main = { innerHTML: "" };
+  const context = vm.createContext({
+    document: {
+      documentElement: {},
+      querySelector: (selector) => {
+        if (selector === "main") return main;
+        if (selector === "#chart") return null;
+        return {};
+      },
+    },
+    location: { search: "?tool=agy" },
+    localStorage: {},
+    window: {},
+    URLSearchParams,
+    URL: { createObjectURL: () => "blob:test" },
+    Blob,
+    fetch: async () => ({ json: async () => require("./site/data.json") }),
+    console,
+  });
+  for (const file of ["metrics", "brief", "app"]) {
+    await vm.runInContext(
+      readFileSync("site/" + file + ".js", "utf8"),
+      context,
+    );
+  }
+  assert.match(main.innerHTML, /HTI history is unavailable/);
+  assert.match(main.innerHTML, /Harness Trends Index/);
+  assert.match(main.innerHTML, /Antigravity CLI/);
+  assert.match(main.innerHTML, /Homebrew installs/);
+});

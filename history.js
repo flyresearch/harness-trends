@@ -23,10 +23,12 @@ for (const commit of commits) {
     ...values,
   }));
   history[snapshot.date] = Object.fromEntries(
-    harnessIndex(tools).map(({ tool, rank, score }) => [
-      tool.name,
-      { rank, score },
-    ]),
+    harnessIndex(tools).map(
+      ({ tool, rank, score, stale, coverage, channelSet }) => [
+        tool.name,
+        { rank, score, stale, coverage, channelSet },
+      ],
+    ),
   );
 }
 writeFileSync(

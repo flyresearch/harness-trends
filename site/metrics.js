@@ -17,15 +17,13 @@ function rankings(products, size) {
         return before ? (windowTotal(values, n) / before - 1) * 100 : null;
       }
       return { tool, count, previous, growth: growth(size), week: growth(7) };
-    })
-    .sort((a, b) => b.count - a.count);
+    });
   const total = items.reduce((n, x) => n + x.count, 0);
   const prior = items.reduce((n, x) => n + x.previous, 0);
-  return items.map((x, i) => {
+  return rankBy(items, "count").map((x) => {
     const share = total ? (100 * x.count) / total : null;
     return {
       ...x,
-      rank: i + 1,
       share,
       points:
         prior && share !== null ? share - (100 * x.previous) / prior : null,
@@ -47,13 +45,27 @@ function rollingShares(ranked) {
   });
 }
 // Competition ranks for display, midranks for the channel percentiles.
-function rankByScore(items) {
-  items.sort((a, b) => b.score - a.score);
+function rankBy(items, key = "score") {
+  items.sort((a, b) => b[key] - a[key]);
   items.forEach((item, i) => {
     const previous = items[i - 1];
-    item.rank = previous?.score === item.score ? previous.rank : i + 1;
+    item.rank = previous && previous[key] === item[key] ? previous.rank : i + 1;
   });
   return items;
+}
+
+function channelRankings(tools, channel) {
+  return rankBy(
+    tools
+      .filter((r) => r[channel])
+      .map((tool) => ({
+        tool,
+        count: tool[channel].value,
+        asof: tool[channel].asof,
+        stale: !!tool[channel].error,
+      })),
+    "count",
+  );
 }
 
 function harnessIndex(tools) {
@@ -83,7 +95,7 @@ function harnessIndex(tools) {
       start = end;
     }
   }
-  return rankByScore(
+  return rankBy(
     entries.map(({ tool, channels }) => {
       const sources = ["npm", "brew", "py"].filter((key) => channels[key]);
       const distribution = sources.length
@@ -102,6 +114,7 @@ function harnessIndex(tools) {
       return {
         tool,
         channels,
+        channelSet: Object.keys(channels).join("|"),
         distribution,
         community,
         ecosystem,
@@ -111,6 +124,19 @@ function harnessIndex(tools) {
       };
     }),
   );
+}
+
+function comparisonIssue(current, previous) {
+  if (!previous) return null;
+  if (current.stale || previous.stale) return "stale";
+  // Older snapshots may contain only rank and score.
+  if (
+    (previous.channelSet != null &&
+      previous.channelSet !== current.channelSet) ||
+    (previous.coverage != null && previous.coverage !== current.coverage)
+  )
+    return "coverage";
+  return null;
 }
 
 function indexChanges(index, history, today) {
@@ -124,17 +150,24 @@ function indexChanges(index, history, today) {
     const name = entry.tool.name;
     const prior = week?.[name];
     const older = month?.[name];
+    const weekIssue = comparisonIssue(entry, prior);
+    const monthIssue = comparisonIssue(entry, older);
     return {
       ...entry,
-      week: prior ? prior.rank - entry.rank : null,
-      month: older ? older.rank - entry.rank : null,
-      gain: prior ? Number((entry.score - prior.score).toFixed(6)) : null,
+      weekIssue,
+      monthIssue,
+      week: prior && !weekIssue ? prior.rank - entry.rank : null,
+      month: older && !monthIssue ? older.rank - entry.rank : null,
+      gain:
+        prior && !weekIssue
+          ? Number((entry.score - prior.score).toFixed(6))
+          : null,
     };
   });
 }
 
 function momentum(index) {
-  return rankByScore(
+  return rankBy(
     index
       .filter((r) => r.gain !== null)
       .map((r) => ({
@@ -151,6 +184,7 @@ function momentum(index) {
 if (typeof module !== "undefined")
   module.exports = {
     rankings,
+    channelRankings,
     rollingShares,
     windowTotal,
     harnessIndex,

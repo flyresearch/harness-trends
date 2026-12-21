@@ -139,10 +139,10 @@ function brief(ranked) {
       t(
         gap < old
           ? `${third.tool.name} closes the gap`
-          : `${third.tool.name} ranks third`,
+          : `${third.tool.name} ranks #${third.rank}`,
         gap < old
           ? `${third.tool.name} 缩小差距`
-          : `${third.tool.name} 排名第三`,
+          : `${third.tool.name} 排名第 ${third.rank} 名`,
       ),
       t(
         `The gap between ${second.tool.name} and ${third.tool.name} went from ${short(old)} to ${short(gap)} downloads.`,
@@ -221,26 +221,26 @@ function matchesTool(tool, query) {
 function displayName(tool) {
   return tool.slug === "antigravity-cli" ? tool.name + " (agy)" : tool.name;
 }
-function channelRankings(tools, channel) {
-  return tools
-    .filter((r) => r[channel])
-    .map((tool) => ({
-      tool,
-      count: tool[channel].value,
-      asof: tool[channel].asof,
-      stale: !!tool[channel].error,
-    }))
-    .sort((a, b) => b.count - a.count)
-    .map((r, i) => ({ ...r, rank: i + 1 }));
-}
 if (typeof module !== "undefined")
-  module.exports = { toolSlug, iconPath, matchesTool, channelRankings };
+  module.exports = {
+    toolSlug,
+    iconPath,
+    matchesTool,
+    channelRankings: require("./metrics").channelRankings,
+  };
 function toolLink(r) {
   return `<a class="tool" href="?tool=${r.slug}&days=${days}"><img class="ico" src="${iconPath(r.slug)}" width="29" height="29" alt="">${displayName(r)}</a>`;
 }
 const indexScore = (value) => (value === null ? "—" : value.toFixed(1));
 const signed = (value) =>
   value === null ? "—" : (value > 0 ? "+" : "") + value;
+function rankChange(row, key) {
+  const issue = row[key + "Issue"];
+  if (issue === "stale") return t("⚠ Stale", "⚠ 旧数据");
+  if (issue === "coverage") return t("Channels changed", "渠道变更");
+  return signed(row[key]);
+}
+
 function dimensions() {
   return [
     ["distribution", t("Distribution", "分发")],
@@ -270,7 +270,7 @@ function leaderboard(labels) {
     "rank_change_7d",
     t("7D rank Δ", "7天名次变化"),
     (r) => r.week,
-    (r) => signed(r.week),
+    (r) => rankChange(r, "week"),
   ];
   let caption;
   if (overall) {
@@ -298,8 +298,10 @@ function leaderboard(labels) {
         "rank_change_30d",
         t("30D rank Δ", "30天名次变化"),
         (r) => r.month,
-        (r) => signed(r.month),
+        (r) => rankChange(r, "month"),
       ],
+      ["issue_7d", "", (r) => r.weekIssue],
+      ["issue_30d", "", (r) => r.monthIssue],
       ["stale", "", (r) => r.stale],
     );
     caption = t(
@@ -325,8 +327,8 @@ function leaderboard(labels) {
       ["stale", "", (r) => r.stale],
     );
     caption = t(
-      "Ranked by the change in HTI points since seven days ago. Both snapshots are required.",
-      "按 HTI 较 7 天前的分数变化排名，仅包含两天都有数据的工具。",
+      "Ranked by the change in HTI points since seven days ago. Both dates require fresh counters and matching channels.",
+      "按 HTI 较 7 天前的分数变化排名，仅包含两天均成功刷新且渠道一致的工具。",
     );
   } else {
     cols.push([
@@ -378,10 +380,12 @@ function leaderboard(labels) {
       ],
       ["stale", "", (r) => r.stale],
     );
-  const shown = cols.filter(([key, , get]) => {
-    if (key === "stale") return false;
-    if (key.startsWith("rank_change"))
-      return items.some((r) => get(r) !== null);
+  const shown = cols.filter(([key, label]) => {
+    if (!label) return false;
+    if (key === "rank_change_7d")
+      return items.some((r) => r.week !== null || r.weekIssue);
+    if (key === "rank_change_30d")
+      return items.some((r) => r.month !== null || r.monthIssue);
     return true;
   });
   const root = $("#rankings");
@@ -396,7 +400,7 @@ function leaderboard(labels) {
    .join("")}</select>${npm ? period() : ""}</div>
  <div id="other-matches" aria-live="polite" hidden></div>
  <div class="table"><table><thead><tr>${shown.map(([key, label, get]) => `<th class="${key}" scope="col">${get ? `<button data-sort="${key}">${label}</button>` : label}</th>`).join("")}</tr></thead><tbody></tbody></table></div>
- <p id="empty" hidden>${movers && !items.length ? t("Waiting for a matching snapshot from seven days ago.", "等待与 7 天前的快照配对。") : t("No matching agents", "没有匹配的工具")}</p>
+ <p id="empty" hidden>${movers && !items.length ? t("No comparable data from seven days ago.", "暂无可与 7 天前对比的数据。") : t("No matching agents", "没有匹配的工具")}</p>
  <p class="caption">${caption || (npm ? date(days - 1) + " — " + data.end + " · " + t("Share uses all tracked npm downloads. Counts include updates and automation, so they cannot measure unique users.", "份额按全部样本包下载量计算，包含更新和自动化请求，无法代表独立用户数。") : metric === "brew" ? t("Homebrew installs over 30 days. Direct installers and other distribution channels are excluded.", "仅统计 Homebrew 近 30 天安装量，不含官网安装脚本及其他渠道。") : t("Counters use each source’s reporting window.", "各指标按来源自身的统计窗口展示。"))} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>`;
   let sort = cols[2][0],
     asc = false,
