@@ -1,0 +1,45 @@
+import unittest
+import json
+from datetime import date
+import collect as c
+
+
+class Tests(unittest.TestCase):
+    def test_batch(self):
+        d = json.loads(c.file.read_text())
+        end = date.fromisoformat(d["end"])
+        self.assertLess(end, date.fromisoformat(d["date"]))
+        self.assertEqual(set(d["products"]), set(c.products))
+        for name, row in d["products"].items():
+            self.assertEqual(
+                {k: v["id"] for k, v in row.items()},
+                {k: v for k, v in c.products[name].items() if v},
+            )
+            for k, v in row.items():
+                self.assertLessEqual(v["asof"], d["date"])
+                if k == "npm":
+                    self.assertEqual(len(v["value"]), 365)
+                    self.assertIn(":" + d["end"] + "/", v["url"])
+                    list(map(c.count, v["value"]))
+                else:
+                    c.count(v["value"])
+
+    def test_invalid(self):
+        for v in [-1, None, True, "3"]:
+            self.assertRaises(ValueError, c.count, v)
+        day = date(2026, 1, 1)
+        for raw in [
+            b'{"package":"x","downloads":[]}',
+            b'{"package":"x","downloads":[{"day":"2026-01-02","downloads":0}]}',
+        ]:
+            self.assertRaises(ValueError, c.parse, "npm", "x", raw, day, day)
+        self.assertRaises(ValueError, c.parse, "vs", "x", b"new layout", day, day)
+
+    def test_counters(self):
+        for channel, raw in [
+            ("vs", b"1,234 installs"),
+            ("py", b"Downloads last month: 1,234"),
+            ("gh", b'{"stargazers_count":1234}'),
+            ("brew", b'{"name":"x","analytics":{"install":{"30d":{"x":1234}}}}'),
+        ]:
+            self.assertEqual(c.parse(channel, "formula/x", raw, None, None), 1234)

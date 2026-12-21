@@ -1,0 +1,22 @@
+# Harness Trends
+
+[Explore the dashboard](https://harnesstrends.com/) · [Compare agents](https://harnesstrends.com/?compare=codex,claude-code,pi,opencode,kimi-code) · [Methodology](https://harnesstrends.com/?method)
+
+A bilingual dashboard of public distribution counters for AI coding agents. No private session data, analytics scripts or third-party assets.
+
+## Run locally
+
+Use Python 3.10 or later. The committed snapshot works offline.
+
+```sh
+python3 -m unittest
+python3 -m http.server 8000 -d site
+```
+
+## Collection
+
+Run `python3 collect.py` for a fresh public snapshot. A scheduled GitHub Actions workflow checks the data at 10:21 UTC daily, commits new observations and publishes the static site through GitHub Pages. Changes to main publish the committed snapshot. Run the workflow manually to refresh on demand.
+
+Each entry in [data.json](site/data.json) records the public source URL, identifier and UTC retrieval date. npm values span 365 days in chronological order ending on the inclusive top-level end date. Scalar values use the observation date. An error marks a retained observation. Git history preserves snapshots. CSV exports use one row per observation.
+
+Downloads include updates, CI and repeated installations. The share denominator includes all tracked npm packages. No unique user or revenue estimates are inferred. The catalog in collect.py defines the coverage of each independent channel.

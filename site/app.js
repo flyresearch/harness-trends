@@ -1,0 +1,267 @@
+const $ = (s) => document.querySelector(s),
+  main = $("main"),
+  colors = ["#08795e", "#4262cb", "#ce5b29", "#8d49bd", "#b33a68", "#9a7800"];
+let data,
+  rows,
+  zh = localStorage.language === "zh",
+  metric = "npm",
+  days = 30,
+  selected = [],
+  csv;
+const t = (en, cn) => (zh ? cn : en),
+  num = (n) => n.toLocaleString("en-US"),
+  short = (n) =>
+    new Intl.NumberFormat(zh ? "zh-CN" : "en", {
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(n);
+const sum = (a) => a.reduce((a, b) => a + b, 0),
+  total = (r) => sum(r.npm.value.slice(-days)),
+  date = (i) =>
+    new Date(Date.parse(data.end) - 86400000 * i).toISOString().slice(0, 10);
+function delta(r) {
+  if (days * 2 > 365) return "—";
+  let before = sum(r.npm.value.slice(-2 * days, -days));
+  if (!before) return "—";
+  const n = 100 * (total(r) / before - 1);
+  return (
+    '<span class="' +
+    (n < 0 ? "down" : "up") +
+    '">' +
+    (n >= 0 ? "+" : "") +
+    n.toFixed(1) +
+    "%</span>"
+  );
+}
+function period() {
+  return (
+    '<div class="switch">' +
+    [7, 30, 90, 365]
+      .map(
+        (n) =>
+          `<button data-days="${n}" class="${days === n ? "active" : ""}">${n == 365 ? t("1Y", "1年") : n + t("D", "天")}</button>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function plot(list) {
+  const box = $("#chart");
+  if (!box) return;
+  const w = box.clientWidth,
+    h = 234,
+    x = (i) => 8 + (i * (w - 64)) / (days - 1),
+    series = list.map((r) => r.npm.value.slice(-days));
+  const high = Math.max(1, ...series.flat()),
+    step = Math.pow(10, Math.floor(Math.log10(high / 4))),
+    max = Math.ceil(high / 4 / step) * step * 4,
+    y = (n) => h - 8 - (n / max) * (h - 24);
+  let svg = "";
+  for (let j = 0; j <= 4; j++) {
+    const v = (max * j) / 4;
+    svg += `<path d="M8 ${y(v)}H${w - 56}" stroke="#e5ebe8"/><text x="${w - 49}" y="${y(v) + 4}">${short(v)}</text>`;
+  }
+  const ticks = w < 540 ? 3 : 6;
+  for (let j = 0; j <= ticks; j++) {
+    const i = Math.round((j * (days - 1)) / ticks);
+    svg += `<text x="${x(i)}" text-anchor="${j ? "middle" : "start"}" y="${h + 17}">${date(days - 1 - i).slice(5)}</text>`;
+  }
+  series.forEach(
+    (a, j) =>
+      (svg += `<polyline stroke="${colors[j]}" stroke-width="2.3" stroke-linejoin="round" fill="none" points="${a.map((v, i) => x(i) + "," + y(v)).join(" ")}"/><circle cx="${x(days - 1)}" cy="${y(a.at(-1))}" r="4" fill="${colors[j]}"/>`),
+  );
+  box.innerHTML = `<svg width="100%" height="${h + 24}" role="img" aria-label="${t("Daily downloads", "每日下载量")}">${svg}<path id="guide" stroke="#7d9089" stroke-dasharray="3 3"/></svg><aside hidden></aside>`;
+  const tip = $("aside");
+  box.onpointermove = (e) => {
+    const i = Math.max(
+      0,
+      Math.min(
+        days - 1,
+        Math.round(
+          ((e.clientX - box.getBoundingClientRect().left - 8) / (w - 64)) *
+            (days - 1),
+        ),
+      ),
+    );
+    $("#guide").setAttribute("d", `M${x(i)} 12V${h - 8}`);
+    tip.hidden = false;
+    tip.innerHTML =
+      date(days - 1 - i) +
+      list
+        .map((r, j) => `<div>${r.name} <b>${num(series[j][i])}</b></div>`)
+        .join("");
+    tip.style.left =
+      Math.max(
+        0,
+        Math.min(
+          w - tip.offsetWidth,
+          x(i) + (x(i) > w / 2 ? -tip.offsetWidth - 8 : 8),
+        ),
+      ) + "px";
+  };
+  box.onpointerleave = () => {
+    tip.hidden = true;
+    $("#guide").removeAttribute("d");
+  };
+}
+function render() {
+  const q = new URLSearchParams(location.search),
+    person = rows.find((r) => r.slug === q.get("tool")),
+    view = person
+      ? "tool"
+      : q.has("compare")
+        ? "compare"
+        : q.has("method")
+          ? "method"
+          : "home";
+  const comparing = view === "compare",
+    npm = rows.filter((r) => r.npm).sort((a, b) => total(b) - total(a)),
+    all = sum(npm.map(total));
+  const list = person
+    ? person.npm
+      ? [person]
+      : []
+    : comparing
+      ? selected
+      : npm.slice(0, 4);
+  const labels = {
+    npm: t("npm downloads", "npm 下载量"),
+    gh: t("GitHub stars", "GitHub 星标"),
+    vs: t("VS Code installs", "VS Code 安装量"),
+    brew: t("Homebrew · 30d", "Homebrew · 30天"),
+    py: t("PyPI · month", "PyPI · 月下载"),
+  };
+  const title = person
+    ? person.name
+    : comparing
+      ? t("Compare agents", "工具对比")
+      : view === "method"
+        ? t("Methodology", "统计方法")
+        : t("AI coding agents", "AI 编程工具");
+  document.title = title + " · Harness Trends";
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  $("#lang").textContent = t("中文", "EN");
+  $("nav").innerHTML = [
+    ["home", "./", t("Overview", "总览")],
+    ["compare", "?compare", t("Compare", "对比")],
+    ["method", "?method", t("Methodology", "统计方法")],
+  ]
+    .map(
+      ([k, u, l]) =>
+        `<a class="${view === k ? "current" : ""}" href="${u}">${l}</a>`,
+    )
+    .join("");
+  main.innerHTML = `<div class="eyebrow">● &nbsp; ${t("PUBLIC DATA", "公开数据")} &nbsp; / &nbsp; ${t("Updated", "采集于")} ${data.date} UTC</div><div class="line"><h1>${title}</h1>${view === "method" || !list.length ? "" : period()}</div>`;
+  if (view === "method") {
+    main.innerHTML += `<article><h2>${t("What counts as a download?", "下载量代表什么？")}</h2><p>${t("We sum daily downloads of each listed npm package. Automated builds, updates and repeat installs all contribute. Direct binaries and platform-specific packages are excluded. Sample share divides one package’s total by downloads of all 14 tracked npm packages, even when comparing a subset. It cannot measure active users or market share.", "汇总所列 npm 主包每日下载量，包括自动构建、更新和重复下载，不含直接下载的二进制文件及平台子包。样本占比分母始终为 14 个主包同期下载总量。无法据此推算活跃用户或真实市场份额。")}</p><p>${t("Change compares the preceding equal period. A dash means no baseline or zero denominator. Daily series use the latest complete npm window. Early zeros may predate a package launch. Registry reporting anomalies can distort trends.", "环比采用前一等长周期。缺少基期或分母为零时显示横线。使用 npm 最近完整窗口，早期零值可能早于包发布。注册表统计异常可能影响趋势。")}</p><h2>${t("Five separate channels", "五个独立渠道")}</h2><p>${t("GitHub stars and Marketplace installs are cumulative counters. Some extensions serve a broader product family. Homebrew counts rolling 30-day installs. PyPI uses the PyPI Stats last-month figure. Kimi Code and the legacy Python CLI are tracked separately. We never add these channels together.", "GitHub 星标和扩展市场安装数为累计值，部分扩展覆盖整个产品系列。Homebrew 取近 30 天安装量，PyPI 取 PyPI Stats 上月窗口。Kimi Code 与旧 Python CLI 分列，各渠道独立统计。")}</p><p>${t("Updated daily at 10:21 UTC. An incomplete npm batch blocks publication. Other missing counters retain the last successful observation with its date and a warning. Choose a tool to inspect sources.", "每日 UTC 10:21 计划采集。npm 样本不完整则保留上一版。其他渠道失败时标记旧数据及日期。点击工具名可查原始来源。")}</p><a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Snapshot history", "历史快照")} ↗</a></article>`;
+    return;
+  }
+  main.innerHTML += `<p>${t("Track distribution across 18 tools and 5 channels. Downloads include repeat installs and automation.", "跟踪 18 个工具、5 个渠道。下载量包含重复安装及自动化请求。")}</p>`;
+  if (comparing)
+    main.innerHTML += `<section class="choices">${npm.map((r) => `<button data-pick="${r.slug}" aria-pressed="${list.includes(r)}" ${list.includes(r) ? (list.length === 1 ? "disabled" : "") : list.length >= 6 ? "disabled" : ""}>${r.name}</button>`).join("")}</section>`;
+  if (list.length)
+    main.innerHTML += `<section><div class="line"><div><div class="muted">${comparing ? t("Selected npm downloads", "所选 npm 下载量") : t("npm downloads", "npm 下载量")}</div><strong>${num(person || comparing ? sum(list.map(total)) : all)}</strong></div><div class="muted">${date(days - 1)} — ${data.end}<br>${t("Daily downloads", "每日下载量")} · ${view === "home" ? t("Top 4 shown", "展示前四名") : list.length + t(" selected", " 个工具")}</div></div><div id="chart"></div><div class="legend">${list.map((r, j) => `<a href="?tool=${r.slug}"><i style="background:${colors[j]}"></i>${r.name} <b>${short(total(r))}</b></a>`).join("")}</div></section>`;
+  if (person) {
+    main.innerHTML +=
+      "<h2>" +
+      t("Sources", "数据来源") +
+      "</h2><section>" +
+      Object.entries(labels)
+        .filter(([k]) => person[k])
+        .map(([k, l]) => {
+          const v = person[k];
+          return `<div class="source"><a href="${v.url}">${l} ↗<small>${v.id}</small></a><b>${num(k === "npm" ? total(person) : v.value)}<small>${v.error ? "⚠ " + t("Stale", "旧数据") : ""} ${k === "npm" ? data.end : v.asof}</small></b></div>`;
+        })
+        .join("") +
+      "</section>";
+  } else {
+    if (comparing) metric = "npm";
+    let ranked = (comparing ? list : rows)
+      .filter((r) => r[metric])
+      .sort((a, b) =>
+        metric === "npm"
+          ? total(b) - total(a)
+          : b[metric].value - a[metric].value,
+      );
+    main.innerHTML += `<div class="line filter"><h2>${t("Rankings", "排行榜")} <small>${ranked.length}</small></h2>${
+      comparing
+        ? ""
+        : `<select aria-label="Channel">${Object.entries(labels)
+            .map(
+              ([k, l]) =>
+                `<option value="${k}" ${metric === k ? "selected" : ""}>${l}</option>`,
+            )
+            .join("")}</select>`
+    }</div><section class="table"><table><thead><tr><th>#</th><th>${t("Tool", "工具")}</th><th>${labels[metric]}</th>${metric === "npm" ? "<th>" + t("Change", "环比") + "</th><th>" + t("Sample share", "样本占比") + "</th>" : "<th>" + t("As of", "采集日期") + "</th>"}</tr></thead><tbody>${ranked.map((r, i) => `<tr><td>${i + 1}</td><td><a href="?tool=${r.slug}">${r.name}</a></td>${metric === "npm" ? `<td>${num(total(r))}</td><td>${delta(r)}</td><td><em style="--share:${(100 * total(r)) / all}%"></em>${((100 * total(r)) / all).toFixed(2)}%</td>` : `<td>${num(r[metric].value)}</td><td>${r[metric].error ? "⚠ " : ""}${r[metric].asof}</td>`}</tr>`).join("")}</tbody></table></section><p>${t("Sample share uses all tracked npm downloads. It does not measure user market share.", "样本占比仅反映所跟踪 npm 包的下载分布，无法代表用户市场份额。")} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>`;
+  }
+  plot(list);
+  window.onresize = () => plot(list);
+  if ($("select"))
+    $("select").onchange = (e) => {
+      metric = e.target.value;
+      render();
+    };
+}
+document.onclick = (e) => {
+  let b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "lang") {
+    zh = !zh;
+    localStorage.language = zh ? "zh" : "en";
+  }
+  if (b.dataset.days) days = Number(b.dataset.days);
+  if (b.dataset.pick) {
+    const r = rows.find((r) => r.slug === b.dataset.pick);
+    selected = selected.includes(r)
+      ? selected.filter((x) => x !== r)
+      : [...selected, r];
+  }
+  const q = new URLSearchParams(location.search);
+  if (q.has("compare")) q.set("compare", selected.map((r) => r.slug).join(","));
+  q.set("days", days);
+  history.replaceState(null, "", "?" + q);
+  render();
+};
+fetch("data.json")
+  .then((r) => r.json())
+  .then((d) => {
+    data = d;
+    rows = Object.entries(data.products).map(([name, v]) => ({
+      name,
+      slug: name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/-$/, ""),
+      ...v,
+    }));
+    const q = new URLSearchParams(location.search);
+    if ([7, 30, 90, 365].includes(+q.get("days"))) days = +q.get("days");
+    selected = [
+      ...new Set(
+        (q.get("compare") || "")
+          .split(",")
+          .map((s) => rows.find((r) => r.slug === s && r.npm))
+          .filter(Boolean),
+      ),
+    ].slice(0, 6);
+    if (!selected.length) selected = rows.slice(0, 3);
+    csv = ["tool,channel,date,value,stale"];
+    for (const r of rows)
+      for (const k of ["npm", "gh", "vs", "py", "brew"]) {
+        const v = r[k];
+        if (!v) continue;
+        if (k === "npm")
+          v.value.forEach((n, i) =>
+            csv.push([r.name, k, date(364 - i), n, false]),
+          );
+        else csv.push([r.name, k, v.asof, v.value, !!v.error]);
+      }
+    $("#csv").href = URL.createObjectURL(
+      new Blob([csv.join("\r\n")], { type: "text/csv" }),
+    );
+    render();
+  })
+  .catch((e) => {
+    main.textContent = "Data unavailable · 数据暂不可用";
+    console.error(e);
+  });
