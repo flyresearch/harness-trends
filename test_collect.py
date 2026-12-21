@@ -1,4 +1,6 @@
 import unittest
+from unittest.mock import patch
+from urllib.request import HTTPRedirectHandler
 import json
 from datetime import date
 import collect as c
@@ -77,3 +79,20 @@ class Tests(unittest.TestCase):
         for channel in c.urls:
             ids = [r[channel].lower() for r in c.products.values() if r[channel]]
             self.assertEqual(len(ids), len(set(ids)), channel)
+
+    @patch.dict("os.environ", {"GITHUB_TOKEN": "test-only"})
+    def test_token_scope(self):
+        repo = c.counter_request("gh", "https://api.github.com/repos/org/project")
+        self.assertEqual(repo.get_header("Authorization"), "Bearer test-only")
+        redirected = HTTPRedirectHandler().redirect_request(
+            repo, None, 302, "Found", {}, "https://example.org/new"
+        )
+        self.assertIsNone(redirected.get_header("Authorization"))
+        for k, url in c.urls.items():
+            if k != "gh":
+                self.assertIsNone(c.counter_request(k, url).get_header("Authorization"))
+        self.assertIsNone(
+            c.counter_request(
+                "gh", "https://api.github.com.example.org/repos/x/y"
+            ).get_header("Authorization")
+        )

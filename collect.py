@@ -94,21 +94,27 @@ def parse(t, n, raw, first, end):
     raise ValueError("channel")
 
 
+def counter_request(channel, url):
+    req = Request(
+        url,
+        headers={
+            "User-Agent": "HarnessTrends/1.0 (+https://github.com/flyresearch/harness-trends)"
+        },
+    )
+    if channel == "gh" and url.startswith("https://api.github.com/repos/"):
+        token = os.environ.get("GITHUB_TOKEN")
+        if token:
+            req.add_unredirected_header("Authorization", "Bearer " + token)
+    return req
+
+
 def request(job):
     name, t, n, first, end = job
     url = urls[t].format(first, end, n) if t == "npm" else urls[t].format(n)
     d = {"id": n, "url": url, "asof": str(today)}
     for attempt in range(3):
         try:
-            with urlopen(
-                Request(
-                    url,
-                    headers={
-                        "User-Agent": "HarnessTrends/1.0 (+https://github.com/flyresearch/harness-trends)"
-                    },
-                ),
-                timeout=15,
-            ) as r:
+            with urlopen(counter_request(t, url), timeout=15) as r:
                 value = parse(t, n, r.read(6000000), first, end)
             return name, t, dict(d, value=value)
         except Exception as e:

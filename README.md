@@ -26,3 +26,5 @@ Downloads include updates, CI and repeated installations. The share denominator 
 The [Homebrew rankings](https://harnesstrends.com/?channel=brew#rankings) include standalone CLIs. Search by tool or command, for example [agy](https://harnesstrends.com/?tool=agy). Cross-channel suggestions lead to the full ranking with the matching row highlighted. Only rows visible in the current channel are exported from the ranking. The footer CSV includes every observation.
 
 The [coverage review](COVERAGE.md) records package identity checks and known gaps. See [icon sources](ICONS.md) for artwork and attribution. Run `node --test test_metrics.js test_icons.js` alongside the Python tests when updating the catalog.
+
+The refresh step uses the job's built-in `GITHUB_TOKEN` for GitHub repository metadata. Authorization is scoped to direct requests to the GitHub repository API and excluded from redirects. Local collection works anonymously when this variable is unset.
