@@ -379,13 +379,13 @@
     "id": "openai.chatgpt",
     "url": "https://marketplace.visualstudio.com/items?itemName=openai.chatgpt",
     "asof": "2026-12-21",
-    "value": 18017709
+    "value": 18040361
    },
    "gh": {
     "id": "openai/codex",
     "url": "https://api.github.com/repos/openai/codex",
     "asof": "2026-12-21",
-    "value": 139433
+    "value": 139508
    },
    "brew": {
     "id": "cask/codex",
@@ -771,13 +771,13 @@
     "id": "anthropic.claude-code",
     "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
     "asof": "2026-12-21",
-    "value": 32668754
+    "value": 32705792
    },
    "gh": {
     "id": "anthropics/claude-code",
     "url": "https://api.github.com/repos/anthropics/claude-code",
     "asof": "2026-12-21",
-    "value": 159949
+    "value": 160017
    },
    "brew": {
     "id": "cask/claude-code",
@@ -1163,7 +1163,7 @@
     "id": "earendil-works/pi",
     "url": "https://api.github.com/repos/earendil-works/pi",
     "asof": "2026-12-21",
-    "value": 127953
+    "value": 128037
    },
    "brew": {
     "id": "formula/pi-coding-agent",
@@ -1549,7 +1549,7 @@
     "id": "anomalyco/opencode",
     "url": "https://api.github.com/repos/anomalyco/opencode",
     "asof": "2026-12-21",
-    "value": 234895
+    "value": 235041
    },
    "brew": {
     "id": "formula/opencode",
@@ -1935,13 +1935,13 @@
     "id": "github.copilot",
     "url": "https://marketplace.visualstudio.com/items?itemName=github.copilot",
     "asof": "2026-12-21",
-    "value": 75069347
+    "value": 75071961
    },
    "gh": {
     "id": "github/copilot-cli",
     "url": "https://api.github.com/repos/github/copilot-cli",
     "asof": "2026-12-21",
-    "value": 11601
+    "value": 11602
    },
    "brew": {
     "id": "cask/copilot-cli",
@@ -2327,7 +2327,7 @@
     "id": "deepseek-ai/deepseek-harness",
     "url": "https://api.github.com/repos/deepseek-ai/deepseek-harness",
     "asof": "2026-12-21",
-    "value": 298112
+    "value": 298330
    },
    "brew": {
     "id": "cask/deepseek-harness",
@@ -2713,13 +2713,13 @@
     "id": "google.geminicodeassist",
     "url": "https://marketplace.visualstudio.com/items?itemName=google.geminicodeassist",
     "asof": "2026-12-21",
-    "value": 5926445
+    "value": 5929744
    },
    "gh": {
     "id": "google-gemini/gemini-cli",
     "url": "https://api.github.com/repos/google-gemini/gemini-cli",
     "asof": "2026-12-21",
-    "value": 110154
+    "value": 110162
    },
    "brew": {
     "id": "formula/gemini-cli",
@@ -3105,7 +3105,7 @@
     "id": "can1357/oh-my-pi",
     "url": "https://api.github.com/repos/can1357/oh-my-pi",
     "asof": "2026-12-21",
-    "value": 41610
+    "value": 41681
    }
   },
   "Kimi Code": {
@@ -3485,13 +3485,13 @@
     "id": "moonshot-ai.kimi-code",
     "url": "https://marketplace.visualstudio.com/items?itemName=moonshot-ai.kimi-code",
     "asof": "2026-12-21",
-    "value": 661104
+    "value": 661363
    },
    "gh": {
     "id": "MoonshotAI/kimi-code",
     "url": "https://api.github.com/repos/MoonshotAI/kimi-code",
     "asof": "2026-12-21",
-    "value": 8468
+    "value": 8470
    },
    "brew": {
     "id": "formula/kimi-code",
@@ -3877,13 +3877,13 @@
     "id": "qwenlm.qwen-code-vscode-ide-companion",
     "url": "https://marketplace.visualstudio.com/items?itemName=qwenlm.qwen-code-vscode-ide-companion",
     "asof": "2026-12-21",
-    "value": 416332
+    "value": 416601
    },
    "gh": {
     "id": "QwenLM/qwen-code",
     "url": "https://api.github.com/repos/QwenLM/qwen-code",
     "asof": "2026-12-21",
-    "value": 31507
+    "value": 31511
    },
    "brew": {
     "id": "formula/qwen-code",
@@ -4643,13 +4643,13 @@
     "id": "saoudrizwan.claude-dev",
     "url": "https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev",
     "asof": "2026-12-21",
-    "value": 6289444
+    "value": 6295723
    },
    "gh": {
     "id": "cline/cline",
     "url": "https://api.github.com/repos/cline/cline",
     "asof": "2026-12-21",
-    "value": 72266
+    "value": 72278
    },
    "brew": {
     "id": "formula/cline",
@@ -5421,13 +5421,13 @@
     "id": "kilocode.Kilo-Code",
     "url": "https://marketplace.visualstudio.com/items?itemName=kilocode.Kilo-Code",
     "asof": "2026-12-21",
-    "value": 1839687
+    "value": 1841586
    },
    "gh": {
     "id": "Kilo-Org/kilocode",
     "url": "https://api.github.com/repos/Kilo-Org/kilocode",
     "asof": "2026-12-21",
-    "value": 28366
+    "value": 28374
    }
   },
   "Kimi CLI (legacy)": {
@@ -5435,7 +5435,7 @@
     "id": "MoonshotAI/kimi-cli",
     "url": "https://api.github.com/repos/MoonshotAI/kimi-cli",
     "asof": "2026-12-21",
-    "value": 11373
+    "value": 11372
    },
    "brew": {
     "id": "formula/kimi-cli",
@@ -5455,7 +5455,7 @@
     "id": "Aider-AI/aider",
     "url": "https://api.github.com/repos/Aider-AI/aider",
     "asof": "2026-12-21",
-    "value": 50555
+    "value": 50562
    },
    "brew": {
     "id": "formula/aider",
@@ -5475,7 +5475,7 @@
     "id": "mistralai/mistral-vibe",
     "url": "https://api.github.com/repos/mistralai/mistral-vibe",
     "asof": "2026-12-21",
-    "value": 5690
+    "value": 5699
    },
    "brew": {
     "id": "formula/mistral-vibe",
@@ -5541,7 +5541,7 @@
     "id": "aaif-goose/goose",
     "url": "https://api.github.com/repos/aaif-goose/goose",
     "asof": "2026-12-21",
-    "value": 57956
+    "value": 57996
    },
    "brew": {
     "id": "formula/block-goose-cli",
