@@ -31,7 +31,11 @@ const pairPath = (pair) => "/compare/" + pair.join("-vs-") + "/";
 const toolPath = (slug) => "/tools/" + slug + "/";
 const localized = (path, chinese) => (chinese ? "/zh" : "") + path;
 
-function publicPaths(slugs) {
+const archivePath = "/dataset/archive/";
+const archiveMonths = (dates) => [
+  ...new Set(dates.map((day) => day.slice(0, 7))),
+];
+function publicPaths(slugs, dates = []) {
   return [
     "/",
     "/compare/",
@@ -39,6 +43,8 @@ function publicPaths(slugs) {
     htiPath,
     "/about/",
     "/dataset/",
+    archivePath,
+    ...archiveMonths(dates).map((month) => archivePath + month + "/"),
     ...Object.values(rankingPaths),
     ...slugs.map(toolPath),
     ...featuredPairs.map(pairPath),
@@ -46,8 +52,12 @@ function publicPaths(slugs) {
 }
 
 function readRoute(pathname, search) {
-  const path = pathname.replace(/^\/zh\//, "/");
+  const path = pathname.replace(/\/index\.html$/, "/").replace(/^\/zh\//, "/");
   const query = new URLSearchParams(search);
+  if (path !== "/") {
+    for (const key of ["tool", "method", "channel"]) query.delete(key);
+    if (path !== "/compare/") query.delete("compare");
+  }
   const pair = featuredPairs.find((items) => pairPath(items) === path);
   const channel = Object.keys(rankingPaths).find(
     (key) => rankingPaths[key] === path,

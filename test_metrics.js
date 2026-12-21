@@ -220,7 +220,7 @@ test("stale endpoints and changed channels suppress only affected comparisons", 
 test("tool pages show current scores when the history script fails", async () => {
   const vm = require("node:vm");
   const { readFileSync } = require("node:fs");
-  const main = { innerHTML: "" };
+  const main = { innerHTML: "", cloneNode: () => ({}) };
   const context = vm.createContext({
     document: {
       documentElement: {},
@@ -234,10 +234,15 @@ test("tool pages show current scores when the history script fails", async () =>
     location: { pathname: "/", hash: "", search: "?tool=agy" },
     localStorage: {},
     window: {},
+    updateMetadata: () => {},
+    AbortSignal,
     URLSearchParams,
     URL: { createObjectURL: () => "blob:test" },
     Blob,
-    fetch: async () => ({ json: async () => require("./site/data.json") }),
+    fetch: async () => ({
+      ok: true,
+      json: async () => require("./site/data.json"),
+    }),
     console,
   });
   for (const file of ["metrics", "brief", "routes", "content", "app"]) {

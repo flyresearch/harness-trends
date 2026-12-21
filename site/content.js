@@ -1,5 +1,42 @@
 "use strict";
 
+function projectIdentity(tool) {
+  const projects = {
+    amp: ["https://ampcode.com"],
+    pi: ["https://pi.dev"],
+    "antigravity-cli": [
+      "https://antigravity.google/docs/getting-started/?tab=cli",
+      "Google",
+    ],
+    "cursor-cli": ["https://cursor.com/blog/cli", "Cursor"],
+    "kiro-cli": ["https://kiro.dev/docs/cli/installation/"],
+    "grok-build": ["https://grok.com/product/build", "xAI"],
+    "devin-cli": ["https://docs.devin.ai/cli", "Cognition"],
+    "muse-code": ["https://dev.meta.ai/products/muse-code", "Meta"],
+    junie: [null, "JetBrains"],
+    codex: [null, "OpenAI"],
+    "claude-code": [null, "Anthropic"],
+    "gemini-cli": [null, "Google"],
+  };
+  const [website, publisher] = projects[tool.slug] || [];
+  const repo = tool.gh && "https://github.com/" + tool.gh.id;
+  const url = website || repo;
+  const sameAs = [
+    repo,
+    tool.py && "https://pypi.org/project/" + tool.py.id + "/",
+    tool.npm && "https://www.npmjs.com/package/" + tool.npm.id,
+    tool.brew && tool.brew.url.replace("/api/", "/").replace(/\.json$/, ""),
+  ].filter((link) => link && link !== url);
+  return {
+    url,
+    sameAs: sameAs.length ? sameAs : undefined,
+    publisher: publisher
+      ? { "@type": "Organization", name: publisher }
+      : undefined,
+    operatingSystem: tool.brew?.url.includes("/cask/") ? "macOS" : undefined,
+  };
+}
+
 function channelLabels() {
   return {
     npm: t("npm downloads", "npm 下载量"),
@@ -10,32 +47,51 @@ function channelLabels() {
   };
 }
 
+function observationLabel(key, day, windowDays) {
+  const label = {
+    npm: t(
+      `npm downloads over ${windowDays} days`,
+      `近 ${windowDays} 天 npm 下载量`,
+    ),
+    brew: t("Homebrew installs over 30 days", "近 30 天 Homebrew 安装量"),
+    gh: t("GitHub stars", "GitHub 星标数"),
+    vs: t("VS Code installs", "VS Code 安装量"),
+    py: t("PyPI downloads in the last-month window", "PyPI 月下载量"),
+  }[key];
+  return t(label + " as of " + day, "截至 " + day + " 的" + label);
+}
+function staleNote(stale) {
+  return stale ? t(" (includes stale data)", "（含旧数据）") : "";
+}
 function toolSummary(entry) {
   const name = displayName(entry.tool);
-  const labels = channelLabels();
   const facts = Object.entries(entry.channels).map(([key, channel]) => {
     const source = entry.tool[key];
-    const value = key === "npm" ? windowTotal(source.value, 30) : source.value;
-    const day = key === "npm" ? data.end : source.asof;
+    const value = key === "npm" ? total(entry.tool) : source.value;
+    const rank =
+      key === "npm" && days !== 30
+        ? rankings(rows, days).find((r) => r.tool === entry.tool).rank
+        : channel.rank;
+    const label = observationLabel(
+      key,
+      key === "npm" ? data.end : source.asof,
+      days,
+    );
     const count = rows.filter((r) => r[key]).length;
-    const label =
-      key === "npm"
-        ? t("npm downloads · 30d", "npm 下载量 · 30天")
-        : labels[key];
-    return `${label} · ${num(value)} (#${channel.rank}/${count}, ${day}${source.error ? t(", stale", "，旧数据") : ""})`;
+    return t(
+      `${name} recorded ${num(value)} ${label}, ranking #${rank} of ${count} tools${staleNote(source.error)}`,
+      `${label}为 ${num(value)}，在 ${count} 个工具中排名第 ${rank}${staleNote(source.error)}`,
+    );
   });
   const npm = entry.tool.npm;
   let trend = "";
   if (npm) {
-    const baseline = windowTotal(npm.value, 30, 30);
+    const baseline = windowTotal(npm.value, days, days);
     if (baseline) {
-      const change = (
-        100 *
-        (windowTotal(npm.value, 30) / baseline - 1)
-      ).toFixed(1);
+      const change = (100 * (total(entry.tool) / baseline - 1)).toFixed(1);
       trend = t(
-        ` The 30-day npm download change was ${change}% compared with the previous 30 days.`,
-        `npm 下载量较前 30 天变化 ${change}%。`,
+        ` The ${days}-day npm download change was ${change}% compared with the previous ${days} days.`,
+        `npm 下载量较前 ${days} 天变化 ${change}%。`,
       );
     }
   }
@@ -52,11 +108,13 @@ function comparisonSummary(labels) {
     indexRows.find((r) => r.tool === tool),
   );
   const scores = entries
-    .map(
-      (r) =>
-        `${displayName(r.tool)} ${indexScore(r.score)} (#${r.rank}, ${r.coverage}/3)`,
+    .map((r) =>
+      t(
+        `${displayName(r.tool)} ranked #${r.rank} of ${rows.length} with ${indexScore(r.score)} HTI points across ${r.coverage} of 3 dimensions${staleNote(r.stale)}.`,
+        `${displayName(r.tool)} 在 ${rows.length} 个工具中排名第 ${r.rank}，HTI 得分 ${indexScore(r.score)}，覆盖 ${r.coverage}/3 个维度${staleNote(r.stale)}。`,
+      ),
     )
-    .join(" · ");
+    .join(t(" ", ""));
   const common = Object.keys(labels).filter((key) =>
     selected.every((tool) => tool[key]),
   );
@@ -69,22 +127,25 @@ function comparisonSummary(labels) {
       .filter((_, i) => counts[i] === top)
       .map(displayName)
       .join(", ");
-    const label =
-      key === "npm"
-        ? t(`npm downloads over ${days} days`, `npm 近 ${days} 天下载量`)
-        : labels[key];
-    const stale = selected.some((tool) => tool[key].error);
-    return `${label} — ${names} (${num(top)}${stale ? t(", stale data", "，含旧数据") : ""})`;
+    const dates = [
+      ...new Set(
+        selected.map((tool) => (key === "npm" ? data.end : tool[key].asof)),
+      ),
+    ].sort();
+    const label = observationLabel(key, dates.join(", "), days);
+    const note = staleNote(selected.some((tool) => tool[key].error));
+    return t(
+      `${names} led the selection with ${num(top)} ${label}${note}.`,
+      `${label}中，${names} 以 ${num(top)} 位居所选工具首位${note}。`,
+    );
   });
   const lead = report.length
-    ? t("Highest counts across shared channels", "共同渠道中数值最高的工具") +
-      " · " +
-      report.join(" · ")
+    ? report.join(t(" ", ""))
     : t(
         "These tools have no tracked channel in common.",
         "所选工具没有共同跟踪的渠道。",
       );
-  return `<p class="findings">${data.date} · HTI ${t("score, global rank and coverage", "得分、综合排名和覆盖度")} · ${scores}</p>
+  return `<p class="findings">${data.date} · ${scores}</p>
     ${selected.length > 1 ? `<p class="findings">${lead}</p>` : ""}`;
 }
 
@@ -96,38 +157,46 @@ function pairLinks(tool) {
   return `<section><h2>${t("Featured comparisons", "精选对比")}</h2><div class="pair-links">${pairs
     .map(
       (pair) =>
-        `<a href="${url(pairPath(pair))}">${pair.map((slug) => displayName(findTool(slug))).join(" vs ")}</a>`,
+        `<a href="${withDays(url(pairPath(pair)))}">${pair.map((slug) => displayName(findTool(slug))).join(" vs ")}</a>`,
     )
     .join("")}</div></section>`;
 }
 
-function rankingSummary(labels) {
-  if (metric === "momentum")
+function rankingSummary() {
+  const ranked =
+    metric === "momentum"
+      ? momentum(indexRows)
+      : metric === "overall"
+        ? indexRows
+        : metric === "npm"
+          ? rankings(rows, days)
+          : channelRankings(rows, metric);
+  if (!ranked.length)
     return t(
-      "Changes in HTI points over seven days, using tools with comparable snapshots.",
-      "按可比快照计算 7 天内 HTI 分数变化。",
+      `No tools have comparable HTI scores for the seven days ending ${data.date}.`,
+      `截至 ${data.date}，暂无可比较 7 天 HTI 变化的工具。`,
     );
+  const top = ranked.filter((r) => r.rank === 1);
+  const leaders = top.map((r) => displayName(r.tool)).join(", ");
+  const note = staleNote(ranked.some((r) => r.stale));
   if (metric === "overall")
     return t(
-      `The Harness Trends Index ranks ${rows.length} AI coding agents by distribution, community and ecosystem. ${displayName(indexRows[0].tool)} ranks first at ${indexScore(indexRows[0].score)} points.`,
-      `Harness Trends Index 从分发、社区和生态三个维度对 ${rows.length} 个 AI 编程工具评分。${displayName(indexRows[0].tool)} 以 ${indexScore(indexRows[0].score)} 分位列第一。`,
+      `On ${data.date}, ${leaders} ranked first among ${ranked.length} coding agents with ${indexScore(top[0].score)} Harness Trends Index points${note}.`,
+      `${data.date}，${leaders} 以 ${indexScore(top[0].score)} 分位列 ${ranked.length} 个 AI 编程工具的 HTI 综合榜首${note}。`,
     );
-  const ranked =
-    metric === "npm" ? rankings(rows, days) : channelRankings(rows, metric);
-  const label =
-    metric === "npm"
-      ? t(
-          `${days}-day npm downloads through ${data.end}`,
-          `截至 ${data.end} 近 ${days} 天 npm 下载量`,
-        )
-      : labels[metric];
-  const leaders = ranked
-    .filter((r) => r.rank === 1)
-    .map((r) => displayName(r.tool))
-    .join(", ");
+  if (metric === "momentum")
+    return t(
+      `Among ${ranked.length} comparable tools, ${leaders} led the seven-day HTI change at ${indexScore(top[0].score)} points through ${data.date}.`,
+      `截至 ${data.date}，${leaders} 的 7 天 HTI 变化为 ${indexScore(top[0].score)} 分，在 ${ranked.length} 个可比工具中排名第一。`,
+    );
+  const label = observationLabel(
+    metric,
+    metric === "npm" ? data.end : top[0].asof,
+    days,
+  );
   return t(
-    `${label} across ${ranked.length} tools. Highest count · ${leaders} (${num(ranked[0].count)}).`,
-    `${label}，覆盖 ${ranked.length} 个工具。${leaders} 以 ${num(ranked[0].count)} 位列第一。`,
+    `${leaders} ranked first among ${ranked.length} tools with ${num(top[0].count)} ${label}${note}.`,
+    `${label}中，${leaders} 以 ${num(top[0].count)} 位列 ${ranked.length} 个工具之首${note}。`,
   );
 }
 
@@ -147,8 +216,36 @@ function downloads() {
   ];
 }
 
-function referenceContent(view) {
+function referenceContent(view, month) {
   const method = `<a href="${url("/methodology/")}">${t("Methodology", "统计方法")} ↗</a>`;
+  const archive = `<a href="${url(archivePath)}">${t("Snapshot archive", "快照归档")} ↗</a>`;
+  if (view === "archive") {
+    const dates =
+      typeof archiveDates === "undefined" ? [data.date] : archiveDates;
+    const intro = month
+      ? t(
+          `Download daily JSON snapshots for ${month}. Each file contains the last published observations for that UTC date.`,
+          `下载 ${month} 的每日 JSON 快照。每份文件包含对应 UTC 日期最后发布的观测数据。`,
+        )
+      : t(
+          "Browse daily AI coding agent data by month. Each snapshot preserves the tools and channels covered on its UTC publication date.",
+          "按月浏览 AI 编程工具的每日数据。每份快照保留对应 UTC 发布日的工具和渠道范围。",
+        );
+    const links = month
+      ? dates
+          .filter((day) => day.startsWith(month))
+          .map(
+            (day) =>
+              `<a class="source" href="/dataset/${day}.json" download>${day} UTC <b>JSON ↓</b></a>`,
+          )
+      : archiveMonths(dates).map(
+          (key) =>
+            `<a class="source" href="${url(archivePath + key + "/")}">${key} ↗</a>`,
+        );
+    return `<article><p>${intro}</p>${links.join("")}
+    <p>${t("Cite Harness Trends with the UTC snapshot date and file URL. For recalculated rankings, include HTI v1. Coverage varies by date. Source providers retain their rights.", "引用时请注明 Harness Trends、UTC 快照日期及文件链接。引用重算排名时请注明 HTI v1。覆盖范围随日期变化，原始来源保留相应权利。")}</p>
+    <p>${month ? archive + " · " : ""}${method} · <a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">GitHub ↗</a></p></article>`;
+  }
   if (view === "about")
     return `<article>
     <p>${t("Harness Trends is an independent project by FlyResearch. We track public package downloads, installations and repository stars for AI coding agents. The dashboard compares how tools are distributed and how their public counters change.", "Harness Trends 是 FlyResearch 的独立项目。我们跟踪 AI 编程工具的公开下载量、安装量和仓库星标，用于比较工具的分发渠道和趋势。")}</p>
@@ -164,8 +261,8 @@ function referenceContent(view) {
           `<a class="source" href="/dataset/${file}" download>${label}<b>${file} ↓</b></a>`,
       )
       .join("")}
-    <p>${method} · <a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Snapshot archive", "快照归档")} ↗</a></p></article>`;
-  return `<article><p>${rankingSummary(channelLabels())}</p>${indexMethod()}
+    <p>${method} · ${archive}</p></article>`;
+  return `<article><p>${rankingSummary()}</p>${indexMethod()}
     <h2>${t("How to cite HTI", "如何引用 HTI")}</h2>
     <p>Harness Trends (${data.date}). Harness Trends Index, v1. <a href="/dataset/${data.date}.json">${t("Source snapshot", "原始快照")} ↗</a></p>
     <p>${method} · <a href="${url("/dataset/")}">${t("Download scores and history", "下载得分和历史数据")} ↗</a></p></article>

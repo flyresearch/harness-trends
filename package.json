@@ -2,7 +2,7 @@
   "name": "harness-trends",
   "private": true,
   "scripts": {
-    "build": "node history.js && node build.js"
+    "build": "node build.js"
   },
   "devDependencies": {
     "playwright-core": "1.62.1"

@@ -209,7 +209,7 @@ function indexBrief(labels) {
     const names = indexRows
       .filter((r) => r.channels[key]?.rank === 1)
       .map((r) => displayName(r.tool));
-    return `<a href="${url(rankingPaths[key])}"><small>${label}</small><b>${names.join(", ")}</b></a>`;
+    return `<a href="${rankingURL(key)}"><small>${label}</small><b>${names.join(", ")}</b></a>`;
   });
   const rising = indexRows
     .filter((r) => r.week > 0)
@@ -242,7 +242,7 @@ function indexMethod() {
     <p>${t("We recalculate up to 90 days of history using the last snapshot per UTC date and that day’s catalog. Rank change is earlier rank minus current rank. Momentum ranks the seven-day HTI point change. We skip changes if either snapshot is missing, uses stale counters or covers a different set of channels. Catalog changes can move ranks.", "使用每个 UTC 日期最后一份快照及当天目录，重算最多 90 天的历史。名次变化为此前名次减去当前名次，增长势头按 7 天 HTI 分差排名。缺少快照、任一端含旧数据或工具的跟踪渠道发生变化时，跳过该时段的计算。样本调整也会影响排名。")}</p>`;
 }
 
-function comparison(labels) {
+function comparison(labels, path) {
   const choices = rows.map((tool) => {
     const picked = selected.includes(tool);
     const disabled = picked ? selected.length === 1 : selected.length >= 6;
@@ -266,9 +266,7 @@ function comparison(labels) {
     });
     return `<tr><th scope="row">${toolLink(tool)}</th>${cells.join("")}</tr>`;
   });
-  const featured = featuredPairs.some(
-    (pair) => url(pairPath(pair)) === location.pathname,
-  );
+  const featured = featuredPairs.some((pair) => pairPath(pair) === path);
   return `<details class="picker" ${featured ? "" : "open"}><summary>${t("Change selection", "调整对比工具")} · ${selected.length}/6</summary>
     <p>${t(`Select up to 6 of ${rows.length} tools. The time range applies only to npm downloads.`, `从 ${rows.length} 个工具中最多选择 6 个。时间范围仅适用于 npm 下载量。`)}</p>
     <section class="choices">${choices.join("")}</section></details>
@@ -280,11 +278,22 @@ function comparison(labels) {
 const url = (path) => localized(path, zh);
 const withDays = (path) => (days === 30 ? path : path + "?days=" + days);
 const toolURL = (slug) => withDays(url(toolPath(slug)));
-const rankingURL = (key) =>
-  key === "npm" ? withDays(url(rankingPaths[key])) : url(rankingPaths[key]);
+const rankingURL = (key) => withDays(url(rankingPaths[key]));
 
 function render() {
-  const { path, query: q } = readRoute(location.pathname, location.search);
+  const { path, query } = readRoute(location.pathname, location.search);
+  renderContent(path, query);
+  const custom = path === "/compare/" && !!query.get("compare");
+  if (custom)
+    document.title =
+      selected.map(displayName).join(t(" vs ", " 对比 ")) + " · Harness Trends";
+  const changed = days !== 30 && (path === rankingPaths.npm || !!$("#chart"));
+  if (changed)
+    document.title =
+      t(`npm · ${days} days`, `npm · ${days} 天`) + " · " + document.title;
+  updateMetadata(path, custom, changed);
+}
+function renderContent(path, q) {
   const person = findTool(q.get("tool"));
   let view = "home";
   if (person) view = "tool";
@@ -294,6 +303,8 @@ function render() {
   else if (path === htiPath) view = "hti";
   else if (path === "/dataset/") view = "dataset";
   else if (path === "/about/") view = "about";
+  else if (path.startsWith(archivePath)) view = "archive";
+  const month = path.match(/^\/dataset\/archive\/(\d{4}-\d{2})\/$/)?.[1];
   const comparing = view === "compare";
   const list = (person ? [person] : comparing ? selected : []).filter(
     (tool) => tool.npm,
@@ -306,6 +317,7 @@ function render() {
         ? selected.map(displayName).join(t(" vs ", " 对比 "))
         : t("Compare agents", "工具对比"),
     method: t("Methodology", "统计方法"),
+    archive: t("Dataset archive", "数据归档") + (month ? " · " + month : ""),
     dataset: t("AI coding agent dataset", "AI 编程工具数据集"),
     about: t("About Harness Trends", "关于 Harness Trends"),
     hti: t("Harness Trends Index (HTI)", "Harness Trends 综合指数（HTI）"),
@@ -334,7 +346,7 @@ function render() {
     .join("");
   $("nav").innerHTML = [
     ["home", url("/"), t("Market brief", "市场简报")],
-    ["rankings", url("/rankings/"), t("Rankings", "排行榜")],
+    ["rankings", rankingURL("overall"), t("Rankings", "排行榜")],
     ["compare", withDays(url("/compare/")), t("Compare", "对比")],
     ["method", url("/methodology/"), t("Methodology", "统计方法")],
   ]
@@ -344,30 +356,36 @@ function render() {
     )
     .join("");
   main.className = "wrap " + view + "Page";
+  const evergreen = ["method", "about", "archive"].includes(view);
   main.innerHTML =
     view === "home"
       ? ""
-      : `<div class="eyebrow">● &nbsp; ${t("PUBLIC DATA", "公开数据")} &nbsp; / &nbsp; ${t("Updated", "采集于")} ${data.date} UTC</div><div class="line"><h1>${title}</h1>${view === "method" || !list.length ? "" : period()}</div>`;
-  if (
-    Date.now() - Date.parse(data.date) > 72 * 3600000 ||
-    Date.now() - Date.parse(data.end) > 5 * 86400000
-  ) {
-    main.innerHTML += `<p role="alert" class="down">${t("Delayed update. Check the dates before using this snapshot.", "数据更新延迟，请核对采集日期和下载统计截止日。")}</p>`;
+      : (evergreen
+          ? ""
+          : `<div class="eyebrow">● &nbsp; ${t("PUBLIC DATA", "公开数据")} &nbsp; / &nbsp; ${t("Updated", "采集于")} ${data.date} UTC</div>`) +
+        `<div class="line"><h1>${title}</h1>${view === "method" || !list.length ? "" : period()}</div>`;
+  if (!evergreen) {
+    if (
+      Date.now() - Date.parse(data.date) > 72 * 3600000 ||
+      Date.now() - Date.parse(data.end) > 5 * 86400000
+    ) {
+      main.innerHTML += `<p role="alert" class="down">${t("Delayed update. Check the dates before using this snapshot.", "数据更新延迟，请核对采集日期和下载统计截止日。")}</p>`;
+    }
+    if (!historyAvailable) {
+      main.innerHTML += `<p role="alert" class="down">${t("HTI history is unavailable. Current scores are still available.", "HTI 历史数据暂不可用，当前得分可正常查看。")}</p>`;
+    }
+    if (rows.some((row) => Object.values(row).some((v) => v.error))) {
+      main.innerHTML += `<p role="alert" class="down">${t("⚠ Some sources could not be refreshed. Affected counters show their last observation date.", "⚠ 部分来源更新失败，受影响的指标保留上次成功采集值并标注日期。")}</p>`;
+    }
   }
-  if (!historyAvailable) {
-    main.innerHTML += `<p role="alert" class="down">${t("HTI history is unavailable. Current scores are still available.", "HTI 历史数据暂不可用，当前得分可正常查看。")}</p>`;
-  }
-  if (rows.some((row) => Object.values(row).some((v) => v.error))) {
-    main.innerHTML += `<p role="alert" class="down">${t("⚠ Some sources could not be refreshed. Affected counters show their last observation date.", "⚠ 部分来源更新失败，受影响的指标保留上次成功采集值并标注日期。")}</p>`;
-  }
-  if (["dataset", "about", "hti"].includes(view)) {
-    main.innerHTML += referenceContent(view);
+  if (["archive", "dataset", "about", "hti"].includes(view)) {
+    main.innerHTML += referenceContent(view, month);
     return;
   }
   if (view === "home" || view === "rankings") {
     const monthly = rankings(rows, 30);
     if (view === "home") main.innerHTML += brief(monthly) + indexBrief(labels);
-    else main.innerHTML += `<p class="findings">${rankingSummary(labels)}</p>`;
+    else main.innerHTML += `<p class="findings">${rankingSummary()}</p>`;
     main.innerHTML += '<section id="rankings"></section>';
     if (view === "home") mountArea(monthly);
     leaderboard(labels);
@@ -378,9 +396,7 @@ function render() {
         ...labels,
         momentum: t("Momentum", "增长势头"),
       })
-        .map(
-          ([key, label]) => `<a href="${url(rankingPaths[key])}">${label}</a>`,
-        )
+        .map(([key, label]) => `<a href="${rankingURL(key)}">${label}</a>`)
         .join("")}</div>
       <details><summary>${t("All tools", "全部工具")} · ${rows.length}</summary><section class="directory">${rows.map((r) => toolLink(r)).join("")}</section></details><p class="caption">${t("Snapshot collected", "采集于")} ${data.date} UTC　<a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Data archive", "历史快照")} ↗</a></p>`,
     );
@@ -399,7 +415,7 @@ function render() {
   }
   const entry = indexRows.find((r) => r.tool === person);
   if (comparing)
-    main.innerHTML += comparisonSummary(labels) + comparison(labels);
+    main.innerHTML += comparisonSummary(labels) + comparison(labels, path);
   else {
     main.innerHTML +=
       `<p class="findings">${toolSummary(entry)}</p>` +
@@ -417,7 +433,7 @@ function render() {
     main.innerHTML +=
       "<h2>" +
       t("Sources", "数据来源") +
-      "</h2><section>" +
+      `</h2><section><a class="source" href="${projectIdentity(person).url}">${t("Project website", "项目主页")} ↗</a>` +
       Object.entries(labels)
         .filter(([k]) => person[k])
         .map(([k, l]) => {
@@ -448,7 +464,7 @@ function render() {
   plot(list);
   window.onresize = () => plot(list);
 }
-document.onclick = (e) => {
+function handleClick(e) {
   let b = e.target.closest("button");
   if (!b || b.dataset.sort || b.id === "export") return;
   if (b.dataset.jump) {
@@ -479,7 +495,7 @@ document.onclick = (e) => {
     const path = comparisonPath(slugs);
     if (path === "/compare/") q.set("compare", slugs.join(","));
     else q.delete("compare");
-    if (location.pathname !== url(path)) {
+    if (readRoute(location.pathname, location.search).path !== path) {
       location.assign(url(path) + (q.size ? "?" + q : ""));
       return;
     }
@@ -488,9 +504,13 @@ document.onclick = (e) => {
   q.set("days", days);
   history.replaceState(null, "", "?" + q + location.hash);
   render();
-};
-fetch("/data.json")
-  .then((r) => r.json())
+}
+let snapshot = main.cloneNode(true);
+fetch("/data.json", { signal: AbortSignal.timeout(12000) })
+  .then((r) => {
+    if (!r.ok) throw new Error("Data HTTP " + r.status);
+    return r.json();
+  })
   .then((d) => {
     data = d;
     rows = Object.entries(data.products).map(([name, v]) => ({
@@ -499,6 +519,12 @@ fetch("/data.json")
       ...v,
     }));
     const { query: q, path } = readRoute(location.pathname, location.search);
+    if (
+      path.startsWith(archivePath) &&
+      typeof archiveDates === "undefined" &&
+      snapshot.querySelector("h1")
+    )
+      return;
     indexRows = indexChanges(harnessIndex(rows), snapshots, data.date);
     if (
       ["overall", "momentum", "npm", "brew", "gh", "vs", "py"].includes(
@@ -549,14 +575,17 @@ fetch("/data.json")
       new Blob([csv.join("\r\n")], { type: "text/csv" }),
     );
     render();
+    document.onclick = handleClick;
+    snapshot = null;
   })
   .catch((e) => {
-    if (!main.querySelector("h1"))
-      main.textContent = "Data unavailable · 数据暂不可用";
+    main.replaceWith(snapshot);
+    if (!snapshot.querySelector("h1"))
+      snapshot.textContent = "Data unavailable · 数据暂不可用";
     else
-      main.insertAdjacentHTML(
+      snapshot.insertAdjacentHTML(
         "afterbegin",
-        `<p class="down" role="alert">${t("Showing the published snapshot. Interactive updates are unavailable.", "当前展示发布时的快照，交互更新暂不可用。")}</p>`,
+        `<p class="down" role="alert">${t("Showing the default published snapshot. Custom selections and interactive updates are unavailable.", "当前展示默认快照，自定义选择和交互更新暂不可用。")}</p>`,
       );
     console.error(e);
   });
