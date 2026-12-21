@@ -56,3 +56,26 @@ test("rolling chart keeps the four leaders and pools the rest", () => {
   );
   assert.equal(series.at(-30)[0], 12 / (36 + 21));
 });
+
+test("agy is discoverable without changing the npm denominator", () => {
+  const { matchesTool, toolSlug, channelRankings } = require("./site/brief");
+  const agy = {
+    name: "Antigravity CLI",
+    slug: toolSlug("Antigravity CLI"),
+    brew: { id: "cask/antigravity-cli", value: 20, asof: "2026-12-01" },
+  };
+  const tools = [
+    agy,
+    pkg("A", 1, 1),
+    { ...pkg("B", 2, 3), brew: { value: 30, asof: "2026-12-02" } },
+  ];
+  assert(matchesTool(agy, "agy"));
+  assert(matchesTool(agy, "antigravity"));
+  assert(matchesTool(agy, "cask/antigravity-cli"));
+  assert.equal(channelRankings(tools, "brew")[1].tool, agy);
+  assert.equal(channelRankings(tools, "brew")[1].rank, 2);
+  assert.deepEqual(
+    rankings(tools, 30).map((x) => x.share),
+    [75, 25],
+  );
+});

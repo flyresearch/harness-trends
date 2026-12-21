@@ -199,24 +199,48 @@ function iconPath(slug) {
   const ext = pngIcons.has(key) ? "png" : "svg";
   return `icons/${key}.${ext}`;
 }
-if (typeof module !== "undefined") module.exports = { toolSlug, iconPath };
+const commands = {
+  "antigravity-cli": "agy",
+  "cursor-cli": "cursor-agent",
+  "kiro-cli": "kiro-cli",
+  "grok-build": "grok",
+  "goose-cli": "goose",
+  "devin-cli": "devin",
+  "muse-code": "muse",
+  junie: "junie",
+};
+function matchesTool(tool, query) {
+  return [
+    tool.name,
+    tool.slug,
+    commands[tool.slug],
+    tool.brew?.id,
+    tool.npm?.id,
+  ].some((value) => value?.toLowerCase().includes(query));
+}
+function displayName(tool) {
+  return tool.slug === "antigravity-cli" ? tool.name + " (agy)" : tool.name;
+}
+function channelRankings(tools, channel) {
+  return tools
+    .filter((r) => r[channel])
+    .map((tool) => ({
+      tool,
+      count: tool[channel].value,
+      asof: tool[channel].asof,
+      stale: !!tool[channel].error,
+    }))
+    .sort((a, b) => b.count - a.count)
+    .map((r, i) => ({ ...r, rank: i + 1 }));
+}
+if (typeof module !== "undefined")
+  module.exports = { toolSlug, iconPath, matchesTool, channelRankings };
 function toolLink(r) {
-  return `<a class="tool" href="?tool=${r.slug}&days=${days}"><img class="ico" src="${iconPath(r.slug)}" width="29" height="29" alt="">${r.name}</a>`;
+  return `<a class="tool" href="?tool=${r.slug}&days=${days}"><img class="ico" src="${iconPath(r.slug)}" width="29" height="29" alt="">${displayName(r)}</a>`;
 }
 function leaderboard(labels) {
   const npm = metric === "npm";
-  const items = npm
-    ? rankings(rows, days)
-    : rows
-        .filter((r) => r[metric])
-        .map((tool) => ({
-          tool,
-          count: tool[metric].value,
-          asof: tool[metric].asof,
-          stale: !!tool[metric].error,
-        }))
-        .sort((a, b) => b.count - a.count)
-        .map((r, i) => ({ ...r, rank: i + 1 }));
+  const items = npm ? rankings(rows, days) : channelRankings(rows, metric);
   const cols = [
     ["rank", "#", (r) => r.rank],
     ["agent", t("Agent", "工具"), (r) => r.tool.name, (r) => toolLink(r.tool)],
@@ -271,7 +295,7 @@ function leaderboard(labels) {
     );
   const shown = cols.filter((c) => c[0] !== "stale");
   const root = $("#rankings");
-  root.innerHTML = `<div class="line rank-heading"><div class="row"><h2>${t("Agent rankings", "工具排行榜")}</h2><small id="count"></small></div><div class="row"><input type="search" placeholder="${t("Search agents", "搜索工具")}" aria-label="${t("Search agents", "搜索工具")}"><button id="export">${t("Export CSV", "导出 CSV")} ↓</button></div></div>
+  root.innerHTML = `<div class="line rank-heading"><div class="row"><h2>${t("Agent rankings", "工具排行榜")}</h2><small id="count"></small></div><div class="row"><input type="search" placeholder="${t("Search all agents", "搜索全部工具")}" aria-label="${t("Search all agents", "搜索全部工具")}"><button id="export">${t("Export CSV", "导出 CSV")} ↓</button></div></div>
  <div class="line controls"><select aria-label="${t("Channel", "统计渠道")}">${Object.entries(
    labels,
  )
@@ -280,9 +304,10 @@ function leaderboard(labels) {
        `<option value="${k}" ${metric === k ? "selected" : ""}>${l}</option>`,
    )
    .join("")}</select>${npm ? period() : ""}</div>
+ <div id="other-matches" aria-live="polite" hidden></div>
  <div class="table"><table><thead><tr>${shown.map(([key, label, get]) => `<th class="${key}" scope="col">${get ? `<button data-sort="${key}">${label}</button>` : label}</th>`).join("")}</tr></thead><tbody></tbody></table></div>
  <p id="empty" hidden>${t("No matching agents", "没有匹配的工具")}</p>
- <p class="caption">${npm ? date(days - 1) + " — " + data.end + " · " + t("Share uses all tracked npm downloads. Counts include updates and automation, so they cannot measure unique users.", "份额按全部样本包下载量计算，包含更新和自动化请求，无法代表独立用户数。") : t("Counters use each source’s reporting window.", "各指标按来源自身的统计窗口展示。")} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>`;
+ <p class="caption">${npm ? date(days - 1) + " — " + data.end + " · " + t("Share uses all tracked npm downloads. Counts include updates and automation, so they cannot measure unique users.", "份额按全部样本包下载量计算，包含更新和自动化请求，无法代表独立用户数。") : metric === "brew" ? t("Homebrew installs over 30 days. Direct installers and other distribution channels are excluded.", "仅统计 Homebrew 近 30 天安装量，不含官网安装脚本及其他渠道。") : t("Counters use each source’s reporting window.", "各指标按来源自身的统计窗口展示。")} <a href="?method">${t("Methodology", "统计方法")} ↗</a></p>`;
   let sort = "count",
     asc = false,
     visible = [];
@@ -290,7 +315,7 @@ function leaderboard(labels) {
     const query = $("input").value.trim().toLowerCase();
     const get = cols.find((c) => c[0] === sort)[2];
     visible = items
-      .filter((r) => r.tool.name.toLowerCase().includes(query))
+      .filter((r) => matchesTool(r.tool, query))
       .sort((a, b) => {
         const x = get(a),
           y = get(b);
@@ -301,7 +326,25 @@ function leaderboard(labels) {
         );
       });
     $("#count").textContent = visible.length + t(" tracked", " 个工具");
-    $("#empty").hidden = !!visible.length;
+    const elsewhere = query
+      ? rows.filter((r) => !r[metric] && matchesTool(r, query))
+      : [];
+    const other = $("#other-matches");
+    other.hidden = !elsewhere.length;
+    other.innerHTML = elsewhere.length
+      ? `<small>${t("Found in other channels", "在其他渠道找到")}</small>` +
+        elsewhere
+          .map((tool) => {
+            const channel = ["brew", "npm", "gh", "vs", "py"].find(
+              (k) => tool[k],
+            );
+            return `<div class="line">${toolLink(tool)}<a href="?channel=${channel}#row-${tool.slug}">${labels[channel]} ↗</a></div>`;
+          })
+          .join("")
+      : "";
+    $(".table").hidden = !visible.length;
+    $("#empty").hidden = !!visible.length || !!elsewhere.length;
+    $("#export").disabled = !visible.length;
     root
       .querySelectorAll("th")
       .forEach((h) =>
@@ -329,6 +372,7 @@ function leaderboard(labels) {
   );
   $("select").onchange = (e) => {
     metric = e.target.value;
+    history.replaceState(null, "", `?channel=${metric}&days=${days}#rankings`);
     leaderboard(labels);
   };
   $("#export").onclick = () => {

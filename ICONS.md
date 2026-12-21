@@ -23,6 +23,14 @@ All images are served from [site/icons](site/icons). They retain their original 
 | Aider | [Aider-AI organization avatar](https://github.com/Aider-AI.png?size=128) · square version of the project's pixel mark. |
 | Mistral Vibe | [Mistral Vibe Zed extension icon](https://github.com/mistralai/mistral-vibe/blob/c3b1461b22133d2b6154b2ad0c54ca74c6c6320b/distribution/zed/icons/mistral_vibe.svg) · [Apache 2.0](site/icons/LICENSE-Mistral.txt). |
 | OpenHands CLI | [OpenHands site icon](https://www.openhands.dev/favicon.svg). |
+| Antigravity CLI | [Full-color product icon](https://antigravity.google/assets/image/brand/antigravity-icon__full-color.svg) from Google's [press assets](https://antigravity.google/press/). |
+| Cursor CLI | [Cursor light icon](https://cursor.com/marketing-static/favicon-light.svg) · [brand guidelines](https://cursor.com/brand). |
+| Kiro CLI | [Kiro site icon](https://kiro.dev/icon.svg?fe599162bb293ea0) from [CLI documentation](https://kiro.dev/docs/cli/). |
+| Grok Build | [Grok SVG from Lobe Icons](https://github.com/lobehub/lobe-icons/blob/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons/grok.svg) · [MIT notice](site/icons/LICENSE-LobeHub.txt). Third-party rendering of the product family mark. |
+| Goose CLI | [Goose application mark](https://github.com/aaif-goose/goose/blob/d7dcf763dfddd8e2fe123320fcee593c555406e6/ui/desktop/src/images/icon.icon/Assets/goose.svg) · [Apache 2.0](site/icons/LICENSE-Goose.txt). |
+| Devin CLI | [Devin site icon](https://devin.ai/favicon.svg) identifies the product family. |
+| Muse Code | [Meta AI site icon](https://static.xx.fbcdn.net/rsrc.php/yf/r/-7pQO6hUGK_.svg) identifies the publisher, matching [Muse Code](https://dev.meta.ai/products/muse-code). |
+| Junie | [Junie product icon](https://junie.jetbrains.com/favicons/favicon.svg) from JetBrains. |
 
 ## Updates
 

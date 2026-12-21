@@ -43,3 +43,37 @@ class Tests(unittest.TestCase):
             ("brew", b'{"name":"x","analytics":{"install":{"30d":{"x":1234}}}}'),
         ]:
             self.assertEqual(c.parse(channel, "formula/x", raw, None, None), 1234)
+
+    def test_cli_identity(self):
+        key = c.products["Antigravity CLI"]["brew"]
+        self.assertEqual(key, "cask/antigravity-cli")
+        self.assertEqual(c.products["Goose CLI"]["brew"], "formula/block-goose-cli")
+        payload = {
+            "token": "antigravity-cli",
+            "analytics": {"install": {"30d": {"antigravity-cli": 123}}},
+        }
+        self.assertEqual(c.parse("brew", key, json.dumps(payload), None, None), 123)
+        for wrong in ["antigravity", "antigravity-ide", "cursor-cli"]:
+            self.assertRaises(
+                ValueError,
+                c.parse,
+                "brew",
+                key,
+                json.dumps(dict(payload, token=wrong)),
+                None,
+                None,
+            )
+        self.assertRaises(
+            ValueError,
+            c.parse,
+            "brew",
+            "formula/antigravity-cli",
+            json.dumps(payload),
+            None,
+            None,
+        )
+
+    def test_distinct_packages(self):
+        for channel in c.urls:
+            ids = [r[channel].lower() for r in c.products.values() if r[channel]]
+            self.assertEqual(len(ids), len(set(ids)), channel)

@@ -30,7 +30,15 @@ Kilo Code|@kilocode/cli|kilocode.Kilo-Code|Kilo-Org/kilocode||
 Kimi CLI (legacy)|||MoonshotAI/kimi-cli|formula/kimi-cli|kimi-cli
 Aider|||Aider-AI/aider|formula/aider|aider-chat
 Mistral Vibe|||mistralai/mistral-vibe|formula/mistral-vibe|mistral-vibe
-OpenHands CLI|||OpenHands/OpenHands-CLI||openhands"""
+OpenHands CLI|||OpenHands/OpenHands-CLI||openhands
+Antigravity CLI||||cask/antigravity-cli|
+Cursor CLI||||cask/cursor-cli|
+Kiro CLI||||cask/kiro-cli|
+Grok Build||||cask/grok-build|
+Goose CLI|||aaif-goose/goose|formula/block-goose-cli|
+Devin CLI||||cask/devin-cli|
+Muse Code||||cask/muse-code|
+Junie|||JetBrains/junie|cask/junie|"""
 products = {
     row.split("|")[0]: dict(
         zip(["npm", "vs", "gh", "brew", "py"], row.split("|")[1:], strict=True)
@@ -79,8 +87,8 @@ def parse(t, n, raw, first, end):
     if t == "gh":
         return count(a["stargazers_count"])
     if t == "brew":
-        name = n.split("/")[1]
-        if a.get("token", a.get("name")) != name:
+        kind, name = n.split("/")
+        if a.get({"cask": "token", "formula": "name"}[kind]) != name:
             raise ValueError("unexpected brew token")
         return count(a["analytics"]["install"]["30d"][name])
     raise ValueError("channel")
