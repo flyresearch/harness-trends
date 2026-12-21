@@ -379,7 +379,7 @@
     "id": "openai.chatgpt",
     "url": "https://marketplace.visualstudio.com/items?itemName=openai.chatgpt",
     "asof": "2026-12-21",
-    "value": 18017670
+    "value": 18017709
    },
    "gh": {
     "id": "openai/codex",
@@ -771,7 +771,7 @@
     "id": "anthropic.claude-code",
     "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
     "asof": "2026-12-21",
-    "value": 32668743
+    "value": 32668754
    },
    "gh": {
     "id": "anthropics/claude-code",
@@ -1935,7 +1935,7 @@
     "id": "github.copilot",
     "url": "https://marketplace.visualstudio.com/items?itemName=github.copilot",
     "asof": "2026-12-21",
-    "value": 75069342
+    "value": 75069347
    },
    "gh": {
     "id": "github/copilot-cli",
@@ -2327,7 +2327,7 @@
     "id": "deepseek-ai/deepseek-harness",
     "url": "https://api.github.com/repos/deepseek-ai/deepseek-harness",
     "asof": "2026-12-21",
-    "value": 298109
+    "value": 298112
    },
    "brew": {
     "id": "cask/deepseek-harness",
@@ -2713,7 +2713,7 @@
     "id": "google.geminicodeassist",
     "url": "https://marketplace.visualstudio.com/items?itemName=google.geminicodeassist",
     "asof": "2026-12-21",
-    "value": 5926295
+    "value": 5926445
    },
    "gh": {
     "id": "google-gemini/gemini-cli",
@@ -3485,7 +3485,7 @@
     "id": "moonshot-ai.kimi-code",
     "url": "https://marketplace.visualstudio.com/items?itemName=moonshot-ai.kimi-code",
     "asof": "2026-12-21",
-    "value": 661074
+    "value": 661104
    },
    "gh": {
     "id": "MoonshotAI/kimi-code",
@@ -3877,13 +3877,13 @@
     "id": "qwenlm.qwen-code-vscode-ide-companion",
     "url": "https://marketplace.visualstudio.com/items?itemName=qwenlm.qwen-code-vscode-ide-companion",
     "asof": "2026-12-21",
-    "value": 416331
+    "value": 416332
    },
    "gh": {
     "id": "QwenLM/qwen-code",
     "url": "https://api.github.com/repos/QwenLM/qwen-code",
     "asof": "2026-12-21",
-    "value": 31506
+    "value": 31507
    },
    "brew": {
     "id": "formula/qwen-code",
@@ -4643,7 +4643,7 @@
     "id": "saoudrizwan.claude-dev",
     "url": "https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev",
     "asof": "2026-12-21",
-    "value": 6289387
+    "value": 6289444
    },
    "gh": {
     "id": "cline/cline",
@@ -5421,7 +5421,7 @@
     "id": "kilocode.Kilo-Code",
     "url": "https://marketplace.visualstudio.com/items?itemName=kilocode.Kilo-Code",
     "asof": "2026-12-21",
-    "value": 1839696
+    "value": 1839687
    },
    "gh": {
     "id": "Kilo-Org/kilocode",
