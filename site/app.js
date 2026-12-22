@@ -82,7 +82,7 @@ function plot(list) {
   box.setAttribute("aria-label", t("Daily downloads", "每日下载量"));
   box.setAttribute("aria-valuemin", 0);
   box.setAttribute("aria-valuemax", days - 1);
-  let index = days - 1;
+  let index = Number(box.getAttribute("aria-valuenow") ?? days - 1);
   box.onpointermove = box.onpointerdown = (e) => {
     const fraction =
       (e.clientX - box.getBoundingClientRect().left - 8) / (w - 64);

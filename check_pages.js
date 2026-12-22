@@ -75,10 +75,12 @@ async function check(browser) {
   await page.fill("#picker-search", "unknown-command");
   assert.equal(await page.locator("[data-pick]:visible").count(), 0);
   await page.fill("#picker-search", "");
+  await page.mouse.move(0, 0);
   await page.setViewportSize({ width: 390, height: 844 });
   const chart = page.locator("#chart");
   await chart.press("Home");
   assert.equal(await chart.getAttribute("aria-valuenow"), "0");
+  await page.evaluate(() => window.dispatchEvent(new Event("resize")));
   await chart.press("ArrowRight");
   assert.equal(await chart.getAttribute("aria-valuenow"), "1");
   await chart.press("End");
