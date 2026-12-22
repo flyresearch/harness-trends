@@ -13,8 +13,12 @@ function updateMetadata(path, custom, periodChanged) {
   const heading = home
     ? t("AI coding agent adoption trends", "AI 编程工具趋势")
     : $("h1").textContent;
-  const first = $(".findings") || $("article p") || $(".dek");
-  const summary = first.textContent.replace(/\s+/g, " ").trim();
+  const first = path.startsWith("/reports/")
+    ? $("article p")
+    : $(".findings") || $("article p") || $(".dek");
+  const excerpt = first.cloneNode(true);
+  excerpt.querySelectorAll("a").forEach((link) => link.remove());
+  const summary = excerpt.textContent.replace(/\s+/g, " ").trim();
   const detail = {
     "/": t(
       `Track ${rows.length} AI coding agents across npm, GitHub, VS Code, Homebrew and PyPI. Compare HTI rankings, download trends and daily public data.`,
@@ -46,6 +50,12 @@ function updateMetadata(path, custom, periodChanged) {
     detail[path] = t(
       `${heading} ranks #${entry.rank} of ${rows.length} with ${indexScore(entry.score)} HTI points on ${data.date}. Explore ${names} statistics and sources.`,
       `${data.date}，${heading} 在 ${rows.length} 个工具中排名第 ${entry.rank}，HTI 得分 ${indexScore(entry.score)}。查看 ${names} 数据与来源。`,
+    );
+  }
+  if (path.includes("-vs-")) {
+    detail[path] = t(
+      `Compare ${heading} by HTI rank, score and shared distribution channels on ${data.date}.`,
+      `${data.date}，${heading} 的 HTI 综合排名、得分和共同渠道数据对比。`,
     );
   }
   if (custom) {
@@ -158,10 +168,41 @@ function updateMetadata(path, custom, periodChanged) {
         url: a.href,
       })),
     };
+  if (path.startsWith("/reports/")) {
+    entity["@type"] = path === "/reports/" ? "CollectionPage" : "Report";
+    if (path !== "/reports/") {
+      entity.headline = heading;
+      entity.temporalCoverage = reportData.start + "/" + reportData.end;
+      entity.author = {
+        "@type": "Organization",
+        name: "Harness Trends",
+        url: originURL,
+      };
+      entity.citation = reportSources().map(
+        (day) => originURL + "/dataset/" + day + ".json",
+      );
+    }
+  }
+  const questions = Array.from(main.querySelectorAll(".answer"), (block) => {
+    const text = block.querySelector("p").cloneNode(true);
+    const source = text.querySelector("a");
+    source.remove();
+    return {
+      "@type": "Question",
+      name: block.querySelector("h3").textContent,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: text.textContent.trim(),
+        citation: source.href,
+      },
+    };
+  });
+  if (questions.length) entity.hasPart = questions;
   const graph = [entity];
   if (path.startsWith("/tools/"))
     assertPage($(".source") && $(".findings"), "tool data");
-  if (path.includes("-vs-")) assertPage(tools.length === 2, "comparison");
+  if (path.includes("-vs-"))
+    assertPage(tools.length === path.split("-vs-").length, "comparison");
 
   function assertPage(condition, content) {
     if (!condition) throw new Error("Missing " + content + " at " + path);

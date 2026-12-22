@@ -25,6 +25,11 @@ const featuredPairs = [
   ["pi", "opencode"],
   ["pi", "claude-code"],
   ["cursor-cli", "antigravity-cli"],
+  ["antigravity-cli", "opencode"],
+  ["kiro-cli", "cursor-cli"],
+  ["aider", "openhands-cli"],
+  ["claude-code", "codex", "gemini-cli"],
+  ["claude-code", "opencode", "pi"],
 ];
 const htiPath = "/index/harness-trends-index/";
 const pairPath = (pair) => "/compare/" + pair.join("-vs-") + "/";
@@ -35,10 +40,11 @@ const archivePath = "/dataset/archive/";
 const archiveMonths = (dates) => [
   ...new Set(dates.map((day) => day.slice(0, 7))),
 ];
-function publicPaths(slugs, dates = []) {
+function publicPaths(slugs, dates = [], reports = ["/reports/"]) {
   return [
     "/",
     "/compare/",
+    ...reports,
     "/methodology/",
     htiPath,
     "/about/",

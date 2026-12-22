@@ -63,8 +63,60 @@ function observationLabel(key, day, windowDays) {
 function staleNote(stale) {
   return stale ? t(" (includes stale data)", "（含旧数据）") : "";
 }
+function answer(question, text, source = "/dataset/" + data.date + ".json") {
+  return `<div class="answer"><h3>${question}</h3><p class="findings">${text} <a href="${source}">${t("Source", "来源")} ↗</a></p></div>`;
+}
+
 function toolSummary(entry) {
   const name = displayName(entry.tool);
+  const npm = entry.tool.npm;
+  let trend = "";
+  if (npm) {
+    const baseline = windowTotal(npm.value, days, days);
+    if (baseline) {
+      const change = (100 * (total(entry.tool) / baseline - 1)).toFixed(1);
+      trend = t(
+        ` The ${days}-day npm download change was ${change}% compared with the previous ${days} days.`,
+        `npm 下载量较前 ${days} 天变化 ${change}%。`,
+      );
+    }
+  }
+  return answer(
+    t(
+      `Where does ${name} rank in the Harness Trends Index?`,
+      `${name} 的 HTI 排名是多少？`,
+    ),
+    t(
+      `On ${data.date}, ${name} ranked #${entry.rank} of ${rows.length} with ${indexScore(entry.score)}/100 HTI points across ${entry.coverage} of 3 dimensions${staleNote(entry.stale)}.`,
+      `${data.date}，${name} 在 ${rows.length} 个工具中排名第 ${entry.rank}，HTI 得分 ${indexScore(entry.score)}/100，覆盖 ${entry.coverage}/3 个维度${staleNote(entry.stale)}。`,
+    ) + trend,
+  );
+}
+
+function channelAnswers(entry) {
+  const name = displayName(entry.tool);
+  const questions = {
+    npm: t(
+      `How many npm downloads did ${name} record in ${days} days?`,
+      `${name} 近 ${days} 天的 npm 下载量是多少？`,
+    ),
+    brew: t(
+      `How many Homebrew installs did ${name} record in 30 days?`,
+      `${name} 近 30 天的 Homebrew 安装量是多少？`,
+    ),
+    gh: t(
+      `How many GitHub stars does ${name} have?`,
+      `${name} 有多少 GitHub 星标？`,
+    ),
+    vs: t(
+      `How many installs does the tracked VS Code extension for ${name} have?`,
+      `${name} 对应的 VS Code 扩展有多少次安装？`,
+    ),
+    py: t(
+      `How many monthly PyPI downloads did ${name} record?`,
+      `${name} 的 PyPI 月下载量是多少？`,
+    ),
+  };
   const facts = Object.entries(entry.channels).map(([key, channel]) => {
     const source = entry.tool[key];
     const value = key === "npm" ? total(entry.tool) : source.value;
@@ -78,28 +130,64 @@ function toolSummary(entry) {
       days,
     );
     const count = rows.filter((r) => r[key]).length;
-    return t(
+    const fact = t(
       `${name} recorded ${num(value)} ${label}, ranking #${rank} of ${count} tools${staleNote(source.error)}`,
-      `${label}为 ${num(value)}，在 ${count} 个工具中排名第 ${rank}${staleNote(source.error)}`,
+      `${name} ${label}为 ${num(value)}，在 ${count} 个工具中排名第 ${rank}${staleNote(source.error)}`,
     );
+    return answer(questions[key], fact + t(".", "。"), source.url);
   });
-  const npm = entry.tool.npm;
-  let trend = "";
-  if (npm) {
-    const baseline = windowTotal(npm.value, days, days);
-    if (baseline) {
-      const change = (100 * (total(entry.tool) / baseline - 1)).toFixed(1);
-      trend = t(
-        ` The ${days}-day npm download change was ${change}% compared with the previous ${days} days.`,
-        `npm 下载量较前 ${days} 天变化 ${change}%。`,
-      );
-    }
-  }
-  return (
-    t(
-      `On ${data.date}, ${name} ranked #${entry.rank} of ${rows.length} coding agents in the Harness Trends Index with ${indexScore(entry.score)}/100 across ${entry.coverage} of 3 observed dimensions. ${facts.join(". ")}.`,
-      `${data.date}，${name} 在 ${rows.length} 个 AI 编程工具中综合排名第 ${entry.rank}，HTI 得分 ${indexScore(entry.score)}/100，覆盖 ${entry.coverage}/3 个维度。${facts.join("。")}。`,
-    ) + trend
+  if (entry.tool.slug === "antigravity-cli" && entry.tool.brew)
+    facts.push(
+      answer(
+        t(
+          "What does the agy install count include?",
+          "agy 安装量的统计范围是什么？",
+        ),
+        t(
+          "Homebrew counts the antigravity-cli cask over 30 days. The IDE, desktop app and direct installer use separate distribution paths.",
+          "统计 Homebrew 的 antigravity-cli 软件包近 30 天安装量。IDE、桌面应用及官网安装脚本单独分发，均不计入。",
+        ),
+        entry.tool.brew.url,
+      ),
+    );
+  return `<section><h2>${t("Channel questions", "渠道常见问题")}</h2>${facts.join("")}</section>`;
+}
+
+function rankingAnswer() {
+  const question = {
+    overall: t(
+      "Which coding agent leads the Harness Trends Index?",
+      "哪个 AI 编程工具的 HTI 得分最高？",
+    ),
+    npm: t(
+      `Which coding agent led npm downloads over ${days} days?`,
+      `近 ${days} 天哪个工具的 npm 下载量最高？`,
+    ),
+    brew: t(
+      "Which tool led Homebrew installs over 30 days?",
+      "近 30 天哪个工具的 Homebrew 安装量最高？",
+    ),
+    gh: t(
+      "Which tracked repository has the most GitHub stars?",
+      "哪个被跟踪的仓库拥有最多 GitHub 星标？",
+    ),
+    vs: t(
+      "Which tracked VS Code extension has the most installs?",
+      "哪个被跟踪的 VS Code 扩展安装量最高？",
+    ),
+    py: t(
+      "Which tool led monthly PyPI downloads?",
+      "哪个工具的 PyPI 月下载量最高？",
+    ),
+    momentum: t(
+      "Which tool had the largest seven-day HTI change?",
+      "哪个工具的 7 天 HTI 分差最高？",
+    ),
+  };
+  return answer(
+    question[metric],
+    rankingSummary(),
+    metric === "momentum" ? "/dataset/history.json" : undefined,
   );
 }
 
@@ -145,8 +233,21 @@ function comparisonSummary(labels) {
         "These tools have no tracked channel in common.",
         "所选工具没有共同跟踪的渠道。",
       );
-  return `<p class="findings">${data.date} · ${scores}</p>
-    ${selected.length > 1 ? `<p class="findings">${lead}</p>` : ""}`;
+  if (selected.length === 1)
+    return `<p class="findings">${data.date} · ${scores}</p>`;
+  const names = new Intl.ListFormat(zh ? "zh-CN" : "en").format(
+    selected.map(displayName),
+  );
+  return (
+    answer(
+      t(`How do ${names} compare on HTI?`, `${names} 的 HTI 表现如何？`),
+      data.date + " · " + scores,
+    ) +
+    answer(
+      t("Which tools lead on shared channels?", "共同渠道中哪些工具领先？"),
+      lead,
+    )
+  );
 }
 
 function pairLinks(tool) {
@@ -288,7 +389,7 @@ function referenceContent(view, month) {
       .join("")}
     ${qualitySummary()}
     <p>${method} · ${archive}</p></article>`;
-  return `<article><p>${rankingSummary()}</p>${indexMethod()}
+  return `<article>${answer(t("What is the Harness Trends Index?", "什么是 Harness Trends 综合指数？"), t("HTI measures relative visibility among tracked coding agents. Distribution contributes 60%, GitHub stars 20% and VS Code installs 20%. Missing dimensions receive 50 points.", "HTI 衡量样本内编程工具的相对表现。分发占 60%，GitHub 星标和 VS Code 安装量各占 20%。缺失维度取 50 分。"), url("/methodology/"))}${rankingAnswer()}${indexMethod()}
     <h2>${t("How to cite HTI", "如何引用 HTI")}</h2>
     <p>Harness Trends (${data.date}). Harness Trends Index, v1. <a href="/dataset/${data.date}.json">${t("Source snapshot", "原始快照")} ↗</a></p>
     <p>${method} · <a href="${url("/dataset/")}">${t("Download scores and history", "下载得分和历史数据")} ↗</a></p></article>

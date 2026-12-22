@@ -126,6 +126,38 @@ async function check(browser) {
   );
   await visit("/zh/dataset/");
   await page.waitForSelector("#quality");
+  await visit("/reports/");
+  assert.equal((await entity())["@type"], "CollectionPage");
+  assert.equal(await page.locator(".reportsPage table").count(), 2);
+  await page.click("#lang");
+  await page.waitForURL("**/zh/reports/");
+  await ready();
+  assert.equal((await entity()).hasPart.length, 2);
+  await visit("/?compare=gemini-cli,codex,claude-code&days=7");
+  await page.waitForURL(
+    "**/compare/claude-code-vs-codex-vs-gemini-cli/?days=7",
+  );
+  await ready();
+  assert.equal((await entity()).mainEntity.numberOfItems, 3);
+  assert.equal(await page.locator(".picker[open]").count(), 0);
+  await page.click('[data-days="90"]');
+  assert.match((await entity()).hasPart[1].acceptedAnswer.text, /90 days/);
+  await page.click(".picker summary");
+  await page.click("[data-pick=gemini-cli]");
+  await page.waitForURL("**/compare/claude-code-vs-codex/?days=90");
+  await ready();
+  assert.equal((await entity()).mainEntity.numberOfItems, 2);
+  await visit("/tools/antigravity-cli/");
+  const questions = (await entity()).hasPart;
+  assert(
+    questions.some((q) => q.acceptedAnswer.text.includes("antigravity-cli")),
+  );
+  for (const q of questions) {
+    assert(q.acceptedAnswer.citation.startsWith("https://"));
+    assert(
+      (await page.locator("main").innerText()).includes(q.acceptedAnswer.text),
+    );
+  }
   for (const timeout of [false, true]) {
     if (timeout)
       await page.addInitScript(() => {

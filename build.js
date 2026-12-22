@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const { buildReports } = require("./reports");
 const { qualityReport } = require("./quality");
 const { buildHistory } = require("./history");
 const { checkLinks, pageRevision, publish } = require("./publication");
@@ -51,7 +52,11 @@ async function generate(output) {
     );
   for (const issue of quality.issues)
     console.warn("::warning::" + JSON.stringify(issue));
-  const paths = publicPaths(slugs, dates);
+  const reports = buildReports(data, dates, (day) =>
+    JSON.parse(fs.readFileSync(path.join(output, "dataset", day + ".json"))),
+  );
+  const paths = publicPaths(slugs, dates, reports.keys());
+  const template = fs.readFileSync("site/index.html", "utf8");
   write(
     "history.js",
     "const indexHistory = " +
@@ -294,6 +299,18 @@ async function generate(output) {
     await page.route("**/*", (route) => {
       const target = new URL(route.request().url());
       if (target.origin !== originURL) return route.abort();
+      const report = reports.get(target.pathname.replace(/^\/zh\//, "/"));
+      if (report) {
+        const payload = JSON.stringify(report).replaceAll("<", "\\u003c");
+        const scripts = `<script id="report-data" type="application/json">${payload}</script><script src="/reports.js"></script>`;
+        return route.fulfill({
+          contentType: "text/html",
+          body: template.replace(
+            '<script src="/app.js">',
+            (match) => scripts + match,
+          ),
+        });
+      }
       return route.fulfill({
         path: target.pathname.endsWith("/")
           ? "site/index.html"

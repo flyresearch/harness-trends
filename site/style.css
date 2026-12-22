@@ -973,3 +973,29 @@ th.asof {
     display: block;
   }
 }
+
+.edition-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 0 32px;
+}
+.reportsPage .table th[scope="row"] {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.answer h3 {
+  margin: 22px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-transform: none;
+}
+main:not(.homePage) .answer p {
+  margin: 6px 0 18px;
+}
+.answer a {
+  white-space: nowrap;
+  color: var(--accent);
+  font-size: 14px;
+}

@@ -27,7 +27,7 @@ jobs:
           python3 -m unittest
           node --check site/app.js
           node --check site/brief.js
-          node --test test_metrics.js test_icons.js test_publication.js
+          node --test test_metrics.js test_icons.js test_publication.js test_reports.js
       - name: Build bilingual pages, datasets and share cards
         run: |
           sudo apt-get update -qq

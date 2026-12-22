@@ -219,6 +219,7 @@ if (typeof module !== "undefined")
     sensitivity,
     htiVersion,
     htiReleases,
+    comparisonIssue,
     indexChanges,
     momentum,
   };
