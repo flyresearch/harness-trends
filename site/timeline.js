@@ -112,6 +112,12 @@ async function loadTimeline(query) {
     to,
     from,
     invalid,
+    npmNote: npmWindowNote({
+      baseline: from,
+      baselineEnd: previous?.end,
+      end: to,
+      closingEnd: current.end,
+    }),
     ...historicalRankings(current, previous),
   };
 }
@@ -181,6 +187,7 @@ function timelineContent() {
     entries.some((row) => ["new", "coverage"].includes(row.issue));
   return `<p class="findings">${t("Explore historical HTI rankings and compare channel contributions between two UTC snapshots.", "查看历史 HTI 排名，比较两个 UTC 快照之间各渠道对得分变化的贡献。")}</p>
   ${invalid ? `<p role="alert" class="down">${t("Invalid dates. Showing the latest ranking. Choose an earlier baseline.", "日期无效，已显示最新榜单。请选择早于榜单日期的基准日。")}</p>` : ""}
+  <p class="caption">${timeline.npmNote}</p>
   <form class="date-range" action="${url("/history/")}">
     <label>${t("Baseline", "基准日")}<select name="from"><option value="">${t("Single snapshot", "仅查看单日")}</option>${options(from)}</select></label>
     <label>${t("Ranking date", "榜单日期")}<select name="to">${options(to)}</select></label>

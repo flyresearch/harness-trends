@@ -262,6 +262,20 @@ function coverageLabel(count) {
   return labels[count] + " · " + count + "/3";
 }
 
+function npmWindows() {
+  function baseline(days) {
+    const day = new Date(Date.parse(data.date) - days * 86400000)
+      .toISOString()
+      .slice(0, 10);
+    return Object.values(snapshots[day] ?? {})[0]?.npmEnd ?? null;
+  }
+  return {
+    npm_end: data.end,
+    npm_end_7d: baseline(7),
+    npm_end_30d: baseline(30),
+  };
+}
+
 function leaderboard(labels) {
   const npm = metric === "npm";
   const overall = metric === "overall";
@@ -548,6 +562,11 @@ function leaderboard(labels) {
         })[k] || k,
     );
     const lines = [header, ...visible.map((r) => fields.map((c) => c[2](r)))];
+    if (overall || movers || npm) {
+      const windows = npm ? { npm_end: data.end } : npmWindows();
+      header.push(...Object.keys(windows));
+      for (const line of lines.slice(1)) line.push(...Object.values(windows));
+    }
     const link = document.createElement("a");
     link.href = URL.createObjectURL(
       new Blob([lines.map((line) => line.join(",")).join("\r\n")], {

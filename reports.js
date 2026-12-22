@@ -47,23 +47,23 @@ function npmChanges(snapshot, range, baseline, closing) {
   const changes = [];
   for (const [name, { npm }] of Object.entries(snapshot.products)) {
     if (!npm || npm.error || lag < 0) continue;
-    if (
-      baseline &&
-      [baseline, closing].some((day) => {
-        const source = day.products[name]?.npm;
-        return !source || source.error || source.id !== npm.id;
-      })
-    )
-      continue;
+    const matches = (day) => {
+      const source = day.products[name]?.npm;
+      return source && !source.error && source.id === npm.id;
+    };
+    if (closing && !matches(closing)) continue;
+    if (npm.value.length < lag + length + previousLength) return null;
     const current = windowTotal(npm.value, length, lag);
-    const previous = windowTotal(npm.value, previousLength, lag + length);
-    if (current !== null && previous !== null)
-      changes.push({ name, current, previous });
+    const previous =
+      baseline && !matches(baseline)
+        ? null
+        : windowTotal(npm.value, previousLength, lag + length);
+    changes.push({ name, current, previous });
   }
   return changes.sort((a, b) => b.current - a.current);
 }
 
-function previews(snapshot) {
+function previews(snapshot, reports = new Map()) {
   const date = new Date(snapshot.end);
   const sunday = offset(snapshot.end, -date.getUTCDay());
   const monthEnd =
@@ -71,11 +71,18 @@ function previews(snapshot) {
       ? snapshot.end
       : iso(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 0));
   return [period(sunday, "weekly"), period(monthEnd, "monthly")].map(
-    (range) => ({
-      ...range,
-      npm: npmChanges(snapshot, range),
-      source: snapshot.date,
-    }),
+    (range) => {
+      const report = reports.get(
+        "/reports/" + range.kind + "/" + range.id + "/",
+      );
+      return {
+        ...range,
+        frozen: Boolean(report),
+        npm: report ? report.npm : (npmChanges(snapshot, range) ?? []),
+        source: report?.source ?? snapshot.date,
+        sourceEnd: report?.sourceEnd ?? snapshot.end,
+      };
+    },
   );
 }
 
@@ -88,7 +95,7 @@ function scores(snapshot) {
   );
 }
 
-function edition(range, baseline, closing, source) {
+function edition(range, baseline, closing, source, npm) {
   const prior = new Map(scores(baseline).map((row) => [row.tool.name, row]));
   const ranked = scores(closing);
   const added = [],
@@ -135,7 +142,7 @@ function edition(range, baseline, closing, source) {
       score,
       stale,
     }));
-  const npm = npmChanges(source, range, baseline, closing);
+
   return {
     ...range,
     top,
@@ -145,6 +152,9 @@ function edition(range, baseline, closing, source) {
     movements,
     counters,
     npm,
+    baselineEnd: baseline.end,
+    closingEnd: closing.end,
+    sourceEnd: source.end,
     source: source.date,
     total: ranked.length,
   };
@@ -162,24 +172,26 @@ function buildReports(data, dates, read) {
       const range = period(end, kind);
       if (!available.has(range.baseline) || data.end < end) continue;
       // Use the earliest published series covering the closing date, even after the chart rolls off.
-      let source;
+      const baseline = read(range.baseline);
+      const closing = read(end);
+      let report;
       for (let day = offset(end, 1); day <= data.date; day = offset(day, 1)) {
         if (!available.has(day)) continue;
         const candidate = read(day);
         if (candidate.end >= end) {
-          source = candidate;
+          const npm = npmChanges(candidate, range, baseline, closing);
+          if (!npm?.length) continue;
+          report = edition(range, baseline, closing, candidate, npm);
           break;
         }
       }
-      if (!source) continue;
-      const report = edition(range, read(range.baseline), read(end), source);
       if (!report) continue;
       const path = "/reports/" + kind + "/" + range.id + "/";
       reports.set(path, report);
       editions.push({ ...range, path });
     }
   }
-  reports.set("/reports/", { editions, previews: previews(data) });
+  reports.set("/reports/", { editions, previews: previews(data, reports) });
   return reports;
 }
 module.exports = { buildReports, period, previews };

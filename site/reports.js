@@ -46,8 +46,8 @@ function npmReport(range, preview) {
     (preview ? npm.slice(0, 5) : npm).map(({ name, current, previous }) => [
       name,
       num(current),
-      num(previous),
-      difference(current - previous),
+      previous == null ? "—" : num(previous),
+      previous == null ? "—" : difference(current - previous),
     ]),
   );
   let summary = "";
@@ -57,20 +57,21 @@ function npmReport(range, preview) {
       .map((row) => row.name)
       .join(", ");
     const count = num(npm[0].current);
+    const closing = !preview || range.frozen;
     summary = answer(
       t(
         `Which coding agent led npm downloads in ${range.id}?`,
         `${range.id} 哪个编程工具的 npm 下载量最高？`,
       ),
       t(
-        `From ${start} through ${end}, ${leaders} led ${npm.length} tracked packages with ${count} npm downloads.`,
-        `${start} 至 ${end}，${leaders} 以 ${count} 次 npm 下载量位列 ${npm.length} 个统计包之首。`,
+        `From ${start} through ${end}, ${leaders} led ${npm.length} ${closing ? "packages matched to the closing catalog" : "packages in the current catalog"} with ${count} npm downloads.`,
+        `${start} 至 ${end}，${leaders} 以 ${count} 次 npm 下载量位列 ${npm.length} 个${closing ? "匹配期末目录的包" : "当前目录中的包"}之首。`,
       ),
       "/dataset/" + range.source + ".json",
     );
   }
   return `<section><h2>${preview ? range.id + " · " : ""}${t("npm downloads", "npm 下载量")}</h2>
- ${summary}<p class="caption">${t("Previous period", "上期")} · ${previousStart} — ${baseline} UTC</p>
+ ${summary}<p class="caption">${t("Previous period", "上期")} · ${previousStart} — ${baseline} UTC · ${t("npm series through", "npm 序列截至")} ${range.sourceEnd}</p>
  ${npm.length ? table : `<p>${t("No comparable packages.", "暂无可比的包。")}</p>`}</section>`;
 }
 function reportContent() {
@@ -90,10 +91,10 @@ function reportContent() {
     });
     return `<article><p>${t("Track AI coding agent rankings, npm downloads, Homebrew installs and GitHub stars by ISO week and calendar month.", "按 ISO 周和自然月查看 AI 编程工具的综合排名、npm 下载量、Homebrew 安装量和 GitHub 星标变化。")}</p>
    <div class="edition-list">${lists.join("")}</div>
-   <p>${t("The five most downloaded packages in each period use the current catalog and daily npm history. Downloads include updates and automation.", "各期前五名取自当前目录中各包的 npm 日下载记录，包含更新和自动化下载。")}</p></article>
+   <p>${t("Top five previews use the current catalog until publication, then follow the report. Downloads include updates and automation.", "前五名预览在完整报告发布前使用当前目录，发布后沿用报告数据。下载量包含更新与自动化请求。")}</p></article>
    ${reportData.previews.map((range) => npmReport(range, true)).join("")}
    <article><h2>${t("When are reports published?", "何时发布完整报告？")}</h2>
-   <p>${t("Reports appear after we have comparable HTI snapshots for consecutive Sundays or month ends and npm data through the closing date. Dates use UTC.", "当连续两个周日或月末有可比的 HTI 快照，且 npm 数据覆盖本期最后一天时，自动发布报告。日期均采用 UTC。")}</p>
+   <p>${t("Reports appear after we have comparable HTI snapshots for consecutive Sundays or month ends and matching npm series covering both periods. Dates use UTC.", "当连续两个周日或月末有可比的 HTI 快照，且 匹配的 npm 数据完整覆盖上期和本期时，自动发布报告。日期均采用 UTC。")}</p>
    <p class="caption"><a href="${url(archivePath)}">${t("Snapshot archive", "快照归档")} ↗</a> · ${method}</p></article>`;
   }
   const {
@@ -149,11 +150,13 @@ function reportContent() {
     [t("Channel or source changes", "渠道或来源变更"), changed],
   ];
   return `<article><p>${t(`${id} · ${leaders} led the Harness Trends Index with ${indexScore(top[0].score)} points among ${total} tools on ${end}.`, `${id} · 截至 ${end}，${leaders} 以 ${indexScore(top[0].score)} 分位列 ${total} 个工具的 HTI 榜首。`)}${staleNote(top.some((r) => r.stale))}</p>
- <p class="caption">${start} — ${end} UTC · ${t("Baseline", "比较基准")} ${baseline}</p></article>
+ <p class="caption">${start} — ${end} UTC · ${t("Baseline", "比较基准")} ${baseline}</p>
+ <p class="caption">${npmWindowNote(reportData)}</p></article>
  <h2>${t("HTI top 10", "HTI 前十名")}</h2>${rankings}
  <p>${t("Biggest rise", "上升最多")} · ${movers(1)}<br>${t("Biggest fall", "下降最多")} · ${movers(-1)}</p>
  <p class="caption">${movements.length} / ${total} ${t("tools have fresh, matching sources for rank changes. Positive values indicate a rise. ⚠ marks retained data.", "个工具两期来源一致且数据新鲜，可计算排名变化。正数表示名次上升，⚠ 表示沿用旧数据。")}</p>
  ${npmReport(reportData, false)}
+ <p class="caption">${t("New packages and changed sources have no comparable previous value or change.", "新增包或来源变更的包缺少可比基准，上期和变化量显示为横线。")}</p>
  <h2>${t("Channel changes", "渠道变化")}</h2>
  <p>${t("Homebrew compares rolling 30-day counts at the two closing dates. GitHub shows net new stars. A dash marks unavailable comparisons.", "Homebrew 取两次期末的滚动 30 天安装量之差，GitHub 取星标净增量。横线表示缺少可比数据。")}</p>
  ${counters.length ? changes : `<p>${t("No comparable counters.", "暂无可比数据。")}</p>`}

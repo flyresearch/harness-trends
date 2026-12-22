@@ -96,7 +96,15 @@ function buildHistory(current, write, git) {
       harnessIndex(tools).map(
         ({ tool, rank, score, stale, coverage, channelSet, sourceIds }) => [
           tool.name,
-          { rank, score, stale, coverage, channelSet, sourceIds },
+          {
+            rank,
+            score,
+            stale,
+            coverage,
+            channelSet,
+            sourceIds,
+            npmEnd: snapshot.end,
+          },
         ],
       ),
     );

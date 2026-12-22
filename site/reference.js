@@ -78,6 +78,7 @@ function referenceContent(view, month) {
   if (view === "dataset")
     return `<article>
     <p>${t(`Download public adoption signals for ${rows.length} coding agents. npm covers 365 daily observations through ${data.end}. Other counters include their own observation dates. CSV rows identify the tool, channel, date, value and stale status.`, `下载 ${rows.length} 个 AI 编程工具的公开数据。npm 包含截至 ${data.end} 的 365 天记录。其他渠道分别标注采集日期。CSV 每行列出工具、渠道、日期、数值和旧数据标记。`)}</p>
+    <p>${historyScope()}</p>
     <p>${t("Rankings include HTI scores, observed dimensions and rank changes. Missing observations are left blank. Dated files use the last published snapshot of each UTC day.", "排名包含 HTI、维度得分与名次变化。缺失数据留空。日期文件取每个 UTC 日最后发布的快照。")}</p>
     ${downloads()
       .map(
@@ -94,13 +95,21 @@ function referenceContent(view, month) {
     ${indexTable(indexRows.map((entry) => entry.tool))}`;
 }
 
+function historyScope() {
+  return t(
+    "HTI charts and history.json include available snapshots for the latest snapshot date and the preceding 90 calendar days. The history page covers every archived UTC date. Rankings use the current HTI formula, the last snapshot of each UTC day and that day’s catalog. versions.json records original versions and npm cutoffs. Reports use the closing catalog and require npm coverage of both periods.",
+    "HTI 曲线和 history.json 收录最新快照日及此前 90 个自然日内的可用快照。历史页可查询全部归档日期。排名按当前 HTI 公式、每个 UTC 日最后一份快照和当日目录重算。versions.json 记录原始版本和 npm 截止日。报告按期末目录统计，要求 npm 数据覆盖本期与上期。",
+  );
+}
+
 function indexMethod() {
   return `<h2>Harness Trends Index · v1</h2>
     <p>${t("HTI measures relative visibility across the tracked tools. For each channel, sort counts from highest to lowest. Tied counts share a displayed rank (1, 1, 3). With N tools and average tied rank R, the percentile is 100 × (N − R) / (N − 1). A single observation scores 50.", "HTI 衡量工具在跟踪样本中的相对表现。每个渠道按数值降序排列，样本数为 N，并列时展示相同名次（1、1、3），计算得分取平均名次 R。百分位得分为 100 × (N − R) / (N − 1)。仅有一个样本时计 50 分。")}</p>
     <p>${t("Distribution uses the highest percentile across npm (30 days), Homebrew (30 days) and PyPI (last month). Community uses GitHub stars. Ecosystem uses VS Code installs. HTI = 0.60 × distribution + 0.20 × community + 0.20 × ecosystem. Changing the npm view leaves this window fixed.", "分发取 npm 近 30 天、Homebrew 近 30 天、PyPI 月下载量三项百分位中的最高值。社区采用 GitHub 星标，生态采用 VS Code 安装量。HTI = 0.60 × 分发 + 0.20 × 社区 + 0.20 × 生态。切换 npm 周期时，指数仍用固定窗口。")}</p>
     <p>${t("Coverage counts observed dimensions out of three. Missing dimensions show a dash and contribute 50 before weighting. Small samples and more distribution channels can favor a tool. A warning marks retained counters. Equal scores at six decimals share a rank. Displayed scores round to one decimal.", "覆盖度统计三个维度中有数据的个数。缺失维度显示横线，按 50 分加权。样本较小或分发渠道较多可能使工具得分偏高。警告标记沿用的旧数据。得分保留六位小数后相同则并列，页面展示一位小数。")}</p>
     <p>${t("Coverage is limited at one observed dimension, partial at two and full at three. Filters keep global ranks. Tool pages and ranking exports show how scores and ranks change when all missing dimensions receive 0 or 100 instead of 50. These scenarios measure sensitivity to the assumption.", "覆盖 1 个维度为有限，2 个为部分，3 个为完整。筛选后保留全局名次。工具页和排名导出展示所有缺失维度统一取 0 或 100 时的得分与名次，用来衡量结果对赋值假设的敏感程度。")}</p>
-    <p>${t("We recalculate up to 90 days of history using the last snapshot per UTC date and that day’s catalog. Rank change is earlier rank minus current rank. Momentum ranks the seven-day HTI point change. We skip changes if either snapshot is missing, uses stale counters or uses different channels or source identifiers. Catalog changes can move ranks.", "使用每个 UTC 日期最后一份快照及当天目录，重算最多 90 天的历史。名次变化为此前名次减去当前名次，增长势头按 7 天 HTI 分差排名。缺少快照、任一端含旧数据或工具的跟踪渠道或来源标识发生变化时，跳过该时段的计算。样本调整也会影响排名。")}</p>`;
+    <p>${historyScope()}</p>
+    <p>${t("Rank change is earlier rank minus current rank. Momentum ranks the seven-day HTI point change. We skip changes if either snapshot is missing, uses stale counters or uses different channels or source identifiers. Catalog changes can move ranks.", "名次变化为此前名次减去当前名次，增长势头按 7 天 HTI 分差排名。缺少快照、任一端含旧数据或工具的跟踪渠道或来源标识发生变化时，跳过该时段的计算。样本调整也会影响排名。")}</p>`;
 }
 
 function methodology() {

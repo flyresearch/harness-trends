@@ -606,7 +606,13 @@ function handleClick(e) {
     const slugs = selected.map((r) => r.slug);
     const path = comparisonPath(slugs);
     if (path === "/compare/") q.set("compare", slugs.join(","));
-    else q.delete("compare");
+    else {
+      selected = readRoute(path, "")
+        .query.get("compare")
+        .split(",")
+        .map(findTool);
+      q.delete("compare");
+    }
     destination = url(path);
     if (days === 30) q.delete("days");
   }

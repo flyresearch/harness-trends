@@ -69,7 +69,7 @@ test("monthly reports keep catalog changes separate from rank and channel deltas
     B: 5,
     C: 3,
     D: 4,
-    F: 1,
+    F: 1000,
   });
   const later = snapshot("2027-01-04", "2027-01-03", { A: 1000 });
   last.products.C.gh.id = "replacement";
@@ -90,7 +90,17 @@ test("monthly reports keep catalog changes separate from rank and channel deltas
   );
   assert.equal(report.counters.find((r) => r.name === "D").brew, undefined);
   assert.equal(report.counters.find((r) => r.name === "C").gh, undefined);
-  assert.deepEqual(report.npm[0], { name: "A", current: 930, previous: 900 });
+  assert.deepEqual(report.npm[0], {
+    name: "F",
+    current: 31000,
+    previous: null,
+  });
+  assert.deepEqual(report.npm[1], { name: "A", current: 930, previous: 900 });
+  const preview = reports(later, source, last, first).get("/reports/")
+    .previews[1];
+  assert.deepEqual(preview.npm, report.npm);
+  assert.equal(preview.source, source.date);
+  assert.equal(preview.sourceEnd, source.end);
   assert.equal(report.source, source.date);
 });
 
@@ -103,4 +113,22 @@ test("curated three-way selections resolve in any order while retaining time ran
   );
   assert.equal(query.get("compare"), "claude-code,codex,gemini-cli");
   assert.equal(query.get("days"), "7");
+});
+
+test("reports skip missing daily coverage and separate new sources from missing days", () => {
+  const first = snapshot("2026-12-27", "2026-12-26", { A: 1, B: 2 });
+  const last = snapshot("2027-01-03", "2027-01-02", { A: 1, B: 2 });
+  first.products.B.npm.id = "old";
+  const late = snapshot("2027-12-31", "2027-12-30", { A: 10, B: 20 });
+  assert.equal(reports(late, last, first).size, 1);
+  const source = snapshot("2027-01-05", "2027-01-04", { A: 10, B: 20 });
+  source.products.A.npm.value = Array(14).fill(10);
+  assert.equal(reports(source, last, first).size, 1);
+  source.products.A.npm.value.push(10);
+  const all = reports(source, last, first);
+  const edition = all.get("/reports/weekly/2026-W53/");
+  assert.deepEqual(edition.npm[0], { name: "B", current: 140, previous: null });
+  assert.deepEqual(all.get("/reports/").previews[0].npm, edition.npm);
+  assert.equal(edition.baselineEnd, first.end);
+  assert.equal(edition.closingEnd, last.end);
 });

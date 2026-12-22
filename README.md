@@ -23,6 +23,10 @@ Each entry in [data.json](site/data.json) records the public source URL, identif
 
 Downloads include updates, CI and repeated installations. The share denominator includes all tracked npm packages. No unique user or revenue estimates are inferred. The catalog in collect.py defines the coverage of each independent channel.
 
+## Historical rankings
+
+HTI charts and history.json cover the latest snapshot date and the preceding 90 calendar days where available. /history/ covers all archived dates. Rankings use the current HTI formula with each UTC day’s final snapshot and catalog. versions.json records the original versions and npm cutoffs. Reports use the closing catalog and require npm coverage for both periods. The ranking exports include npm_end, npm_end_7d and npm_end_30d for the current snapshot and exact baseline dates. The cutoff can repeat or advance by several days. New packages and changed sources count toward current report totals with unavailable comparisons shown as dashes. Previews use the current catalog until the edition is published.
+
 ## Channel coverage
 
 The [Homebrew rankings](https://harnesstrends.com/?channel=brew#rankings) include standalone CLIs. Search by tool or command, for example [agy](https://harnesstrends.com/?tool=agy). Cross-channel suggestions lead to the full ranking with the matching row highlighted. Only rows visible in the current channel are exported from the ranking. The footer CSV includes every observation.

@@ -1,5 +1,39 @@
 "use strict";
 
+function npmWindowNote({
+  baseline,
+  baselineEnd,
+  end,
+  closingEnd,
+  source,
+  sourceEnd,
+}) {
+  function observation(day, cutoff) {
+    const lag = (Date.parse(day) - Date.parse(cutoff)) / 86400000;
+    return t(
+      `${day} snapshot through ${cutoff} (lag in days: ${lag})`,
+      `${day} 快照截至 ${cutoff}（滞后 ${lag} 天）`,
+    );
+  }
+  const notes = [];
+  if (baseline) notes.push(observation(baseline, baselineEnd));
+  notes.push(observation(end, closingEnd));
+  if (baseline) {
+    const step = (Date.parse(closingEnd) - Date.parse(baselineEnd)) / 86400000;
+    notes.push(
+      step === 0
+        ? t("Same cutoff", "两期截止日相同")
+        : t(`Cutoff shift in days: ${step}`, `截止日变化 ${step} 天`),
+    );
+  }
+  if (source)
+    notes.push(
+      t("Report totals use ", "报告下载量取自 ") +
+        observation(source, sourceEnd),
+    );
+  return "HTI · npm UTC · " + notes.join(" · ");
+}
+
 function projectIdentity(tool) {
   const projects = {
     amp: ["https://ampcode.com"],

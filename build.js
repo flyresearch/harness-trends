@@ -5,7 +5,12 @@ const path = require("node:path");
 const { buildReports } = require("./reports");
 const { qualityReport } = require("./quality");
 const { buildHistory } = require("./history");
-const { checkLinks, pageRevision, publish } = require("./publication");
+const {
+  checkLinks,
+  pageRevision,
+  publish,
+  retainAssets,
+} = require("./publication");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const {
@@ -71,9 +76,11 @@ async function generate(output) {
   );
 
   const digest = (value) => createHash("sha256").update(value).digest("hex");
+  const currentAssets = new Set();
   function asset(file, content = fs.readFileSync(path.join(output, file))) {
     const name =
       "/assets/" + file.replace(".", "." + digest(content).slice(0, 16) + ".");
+    currentAssets.add(name);
     write(name, content);
     return name;
   }
@@ -106,6 +113,7 @@ async function generate(output) {
         JSON.stringify(points),
       );
   }
+  const homeHistory = { ...baselines };
   const variants = new Map();
   function pageAssets(route) {
     const { query } = readRoute(route, "");
@@ -126,11 +134,21 @@ async function generate(output) {
     }
     const needsChanges = !channel || ["overall", "momentum"].includes(channel);
     const charts = query.has("compare") || query.has("tool");
-    const kind = charts ? "charts" : needsChanges ? "changes" : "channels";
+    const kind =
+      route === "/"
+        ? "home"
+        : charts
+          ? "charts"
+          : needsChanges
+            ? "changes"
+            : "channels";
     if (!variants.has(kind)) {
       const source =
         [
-          "const indexHistory=" + JSON.stringify(needsChanges ? baselines : {}),
+          "const indexHistory=" +
+            JSON.stringify(
+              kind === "home" ? homeHistory : needsChanges ? baselines : {},
+            ),
           "const historyFiles=" + JSON.stringify(charts ? series : {}),
           "const dataQuality=" + JSON.stringify(quality),
         ].join(";\n") + ";\n";
@@ -142,7 +160,9 @@ async function generate(output) {
     return variants.get(kind);
   }
 
-  function exportFiles(catalog) {
+  const historyScope =
+    "HTI charts and history.json cover the latest snapshot date and the preceding 90 calendar days where available. /history/ covers all archived dates. Rankings use the current HTI formula with each UTC day’s final snapshot and catalog. versions.json records the original versions and npm cutoffs. Reports use the closing catalog and require npm coverage for both periods.";
+  function exportFiles({ catalog, historyScope }) {
     const ranked = indexRows.map(
       ({
         tool,
@@ -176,6 +196,7 @@ async function generate(output) {
         rank_change_30d: month,
         issue_7d: weekIssue,
         issue_30d: monthIssue,
+        ...npmWindows(),
         stale,
       }),
     );
@@ -192,7 +213,15 @@ async function generate(output) {
       indexRows.map(
         ({ tool, rank, score, coverage, channelSet, sourceIds, stale }) => [
           tool.name,
-          { rank, score, coverage, channelSet, sourceIds, stale },
+          {
+            rank,
+            score,
+            coverage,
+            channelSet,
+            sourceIds,
+            stale,
+            npmEnd: data.end,
+          },
         ],
       ),
     );
@@ -213,6 +242,7 @@ async function generate(output) {
       "history.json": { ...snapshots, [data.date]: today },
       "methodology.json": {
         version: htiVersion,
+        history: historyScope,
         sensitivity:
           "Re-rank the full catalog with all missing dimensions set to 0 or 100. Official scores use 50.",
         versions: originURL + "/dataset/versions.json",
@@ -454,7 +484,10 @@ async function generate(output) {
         await page.waitForSelector("main h1", { timeout: 5000 });
         assert.deepEqual(errors, [], pathname + " " + errors.join(", "));
         if (pathname === "/") {
-          const files = await page.evaluate(exportFiles, catalog);
+          const files = await page.evaluate(exportFiles, {
+            catalog,
+            historyScope,
+          });
           const expected = Object.keys(data.products).sort();
           for (const records of [
             files["agents.json"],
@@ -470,6 +503,17 @@ async function generate(output) {
             assert.deepEqual([...new Set(names)].sort(), expected, file);
           }
           writeDatasets(files);
+          const leaders = files["rankings.json"].rankings.filter(
+            (row) => row.rank <= 10,
+          );
+          for (const [day, items] of Object.entries(history)) {
+            if (baselines[day]) continue;
+            homeHistory[day] = Object.fromEntries(
+              leaders
+                .filter(({ name }) => items[name])
+                .map(({ name }) => [name, { score: items[name].score }]),
+            );
+          }
         }
         const imagePath = pathname + "share.png";
         const { html, anchors, revisionText, ...info } = await page.evaluate(
@@ -521,6 +565,8 @@ ${pages.map(({ pathname }) => `  <url><loc>${originURL}${pathname}</loc><lastmod
 
 > Independent public distribution counters for AI coding agents. HTI combines distribution, community and ecosystem percentiles. Counts include automation and repeat installs. Coverage varies by tool.
 
+${historyScope}
+
 ## Data
 - [Snapshot](${originURL}/dataset/latest.json)
 - [HTI rankings](${originURL}/dataset/rankings.json)
@@ -531,6 +577,7 @@ ${pages.map(({ pathname }) => `  <url><loc>${originURL}${pathname}</loc><lastmod
 ${pages.map(({ title, pathname }) => `- [${title}](${originURL}${pathname})`).join("\n")}
 `,
   );
+  retainAssets(output, "dist", currentAssets, series);
   fs.writeFileSync(
     "page-revisions.json",
     JSON.stringify(revisions, null, 2) + "\n",

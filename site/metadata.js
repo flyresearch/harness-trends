@@ -174,6 +174,7 @@ function updateMetadata(path, custom, periodChanged) {
       })),
     };
   if (path === "/history/") {
+    entity.abstract = timeline.npmNote;
     entity.temporalCoverage = timeline.from
       ? timeline.from + "/" + timeline.to
       : timeline.to;
@@ -184,6 +185,7 @@ function updateMetadata(path, custom, periodChanged) {
   if (path.startsWith("/reports/")) {
     entity["@type"] = path === "/reports/" ? "CollectionPage" : "Report";
     if (path !== "/reports/") {
+      entity.abstract = npmWindowNote(reportData);
       entity.headline = heading;
       entity.temporalCoverage = reportData.start + "/" + reportData.end;
       entity.author = {

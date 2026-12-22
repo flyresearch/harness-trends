@@ -32,6 +32,37 @@ async function check(browser) {
       .textContent();
     return JSON.parse(graph)["@graph"][0];
   }
+  for (const path of ["/", "/zh/"]) {
+    await visit(path);
+    const [before, after] = await page.evaluate(async () => {
+      const html = await (await fetch(location.href)).text();
+      const points = (doc) =>
+        Array.from(doc.querySelectorAll(".top-index polyline"), (line) =>
+          line.getAttribute("points"),
+        );
+      return [
+        points(new DOMParser().parseFromString(html, "text/html")),
+        points(document),
+      ];
+    });
+    assert.deepEqual(after, before, path);
+  }
+  for (const initial of ["codex", "gemini-cli,codex"]) {
+    await visit("/compare/?compare=" + initial);
+    if (!(await page.locator(".picker").evaluate((el) => el.open)))
+      await page.click(".picker summary");
+    await page.click("[data-pick=claude-code]");
+    const comparison = async () => ({
+      heading: await page.locator("h1").innerText(),
+      legend: await page.locator(".legend a").allTextContents(),
+      items: (await entity()).mainEntity.itemListElement,
+    });
+    const shared = await comparison();
+    assert.match(page.url(), /\/compare\/claude-code-vs-codex/);
+    await page.reload();
+    await ready();
+    assert.deepEqual(await comparison(), shared);
+  }
   for (const path of [
     "/zh/rankings/homebrew/",
     "/dataset/",
@@ -176,6 +207,18 @@ async function check(browser) {
   await visit("/zh/dataset/");
   await page.waitForSelector("#quality");
   await visit("/history/");
+  const notes = await page.evaluate(() => {
+    const dates = {
+      baseline: "2026-12-19",
+      baselineEnd: "2026-12-17",
+      end: "2026-12-20",
+    };
+    return ["2026-12-17", "2026-12-19"].map((closingEnd) =>
+      npmWindowNote({ ...dates, closingEnd }),
+    );
+  });
+  assert.match(notes[0], /2026-12-17 .*lag in days: 3.*Same cutoff/);
+  assert.match(notes[1], /Cutoff shift in days: 2/);
   const historyDate = await page.inputValue('select[name="to"]');
   const itemList = (await entity()).mainEntity;
   assert.equal(itemList.numberOfItems, await page.locator("tbody tr").count());
@@ -184,6 +227,7 @@ async function check(browser) {
   await page.waitForURL("**/history/?from=&to=" + historyDate);
   await ready();
   assert.equal((await entity()).temporalCoverage, historyDate);
+  assert.match((await entity()).abstract, /npm UTC/);
   await page.click("#lang");
   await page.waitForURL("**/zh/history/?from=&to=" + historyDate);
   await ready();

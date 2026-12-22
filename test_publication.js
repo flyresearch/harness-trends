@@ -182,3 +182,63 @@ test("quality flags gaps, stale observations, cumulative declines and extreme ch
   assert.equal(report.issues[2].age, 3);
   assert.deepEqual(qualityReport(current, null, [current.date]).missing, []);
 });
+
+test("history validation rejects missing, damaged, misassigned and incomplete series", async () => {
+  const { verifySeries } = require("./publication");
+  const bytes = Buffer.from(JSON.stringify([["2026-12-20", 1, 80, false]]));
+  const hash = require("node:crypto")
+    .createHash("sha256")
+    .update(bytes)
+    .digest("hex")
+    .slice(0, 16);
+  const series = { a: "/assets/a." + hash + ".json" };
+  const row = { rank: 1, score: 80, stale: false };
+  const history = { "2026-12-20": { A: row }, "2026-12-14": { A: row } };
+  const verify = (read, map = series) =>
+    verifySeries(read, map, history, [{ name: "A", slug: "a" }], "2026-12-21");
+  await verify(() => bytes);
+  await assert.rejects(
+    verify(() => {
+      throw Error("missing");
+    }),
+    /missing/,
+  );
+  await assert.rejects(verify(() => Buffer.from("[]")));
+  await assert.rejects(
+    verify(() => bytes, { a: series.a.replace("/a.", "/b.") }),
+  );
+  await assert.rejects(verify(() => bytes, {}));
+  row.rank = 2;
+  await assert.rejects(verify(() => bytes));
+});
+
+test("asset retention rotates distinct releases and verifies cached content", async (t) => {
+  const { retainAssets } = require("./publication");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "retention-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dist = path.join(root, "dist");
+  const name = (value) =>
+    "/assets/app." +
+    require("node:crypto")
+      .createHash("sha256")
+      .update(value)
+      .digest("hex")
+      .slice(0, 16) +
+    ".js";
+  const build = (value) =>
+    publish(dist, async (output) => {
+      fs.mkdirSync(path.join(output, "assets"));
+      fs.writeFileSync(path.join(output, name(value)), value);
+      retainAssets(output, dist, new Set([name(value)]), {});
+    });
+  for (const value of ["a", "b", "b", "c"]) await build(value);
+  const asset = (value) => path.join(dist, name(value));
+  assert(fs.existsSync(asset("a")));
+  await build("d");
+  assert(!fs.existsSync(asset("a")));
+  for (const value of ["b", "c", "d"])
+    assert.equal(fs.readFileSync(asset(value), "utf8"), value);
+  fs.writeFileSync(asset("d"), "damaged");
+  await assert.rejects(build("e"));
+  assert(!fs.existsSync(asset("e")));
+});

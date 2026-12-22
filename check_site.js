@@ -5,6 +5,7 @@ const { createHash } = require("node:crypto");
 const { setTimeout: delay } = require("node:timers/promises");
 const { chromium } = require("playwright-core");
 const { originURL } = require("./site/routes");
+const { verifyAsset, verifySeries } = require("./publication");
 const revisions = require("./page-revisions.json");
 const expected = require("./site/data.json");
 const live = process.env.CHECK_LIVE === "1";
@@ -110,6 +111,7 @@ async function check(page) {
       slugs,
     );
   const assets = new Set();
+  const charts = new Set();
   async function checkPath(url) {
     const path = new URL(url).pathname;
     const bytes = await read(path);
@@ -141,6 +143,13 @@ async function check(page) {
     if (interactive) {
       assets.add(result.data);
       for (const script of result.scripts) assets.add(script);
+      if (/^\/(tools|compare)\//.test(route)) {
+        const history = result.scripts.find((script) =>
+          script.startsWith("/assets/history."),
+        );
+        assert(history, route);
+        charts.add(history);
+      }
     }
   }
   for (let i = 0; i < urls.length; i += 4)
@@ -151,12 +160,22 @@ async function check(page) {
         }),
       ),
     );
+  const manifest = JSON.parse(await read("/assets/manifest.json"));
+  const history = JSON.parse(await read("/dataset/history.json"));
+  await verifySeries(read, manifest.series, history, agents, data.date);
   for (const path of assets) {
     assert.match(path, /^\/assets\/[\w-]+\.[a-f0-9]{16}\.(css|js|json)$/);
     const bytes = await read(path);
-    assert.equal(digest(bytes).slice(0, 16), path.split(".")[1], path);
+    verifyAsset(path, bytes);
+    if (charts.has(path)) {
+      const match = /^const historyFiles=(.*);$/m.exec(bytes.toString());
+      assert(match, path);
+      assert.deepEqual(JSON.parse(match[1]), manifest.series, path);
+    }
     if (path.endsWith(".json")) assert.deepEqual(JSON.parse(bytes), data);
   }
+  for (const path of Object.values(manifest.series)) assets.add(path);
+  assert.deepEqual([...assets].sort(), manifest.files);
   const summary = `${urls.length} pages, ${names.length} tools, ${assets.size} assets, snapshot ${data.date}, npm through ${data.end}`;
   console.log(summary);
   if (live && process.env.GITHUB_STEP_SUMMARY)
