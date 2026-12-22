@@ -55,6 +55,7 @@ function updateMetadata(path, custom, periodChanged) {
       `对比 ${names} 在 ${data.date} 的 HTI 得分与渠道数据。`,
     );
   }
+  if (custom && !selected.length) detail[path] = selectionWarning;
   if (periodChanged && !path.startsWith("/rankings/"))
     detail[path] =
       t(
@@ -73,7 +74,11 @@ function updateMetadata(path, custom, periodChanged) {
       el.setAttribute(key, value);
     document.head.append(el);
   }
-  if (custom) tag("meta", { name: "robots", content: "noindex,follow" });
+  const filtered =
+    $("#rankings") &&
+    ($("#rankings input").value || Number($("#coverage")?.value) > 0);
+  if (custom || filtered)
+    tag("meta", { name: "robots", content: "noindex,follow" });
   tag("link", { rel: "canonical", href: canonical });
   for (const lang of ["en", "zh-Hans", "x-default"])
     tag("link", {
@@ -137,7 +142,7 @@ function updateMetadata(path, custom, periodChanged) {
   }
   const tools = path.startsWith("/rankings/")
     ? Array.from(document.querySelectorAll("#rankings tbody .tool"))
-    : path.startsWith("/compare/") || path === htiPath
+    : (path.startsWith("/compare/") && selected.length) || path === htiPath
       ? Array.from(
           document.querySelector(".comparison").querySelectorAll("tbody .tool"),
         )
@@ -157,8 +162,7 @@ function updateMetadata(path, custom, periodChanged) {
   if (path.startsWith("/tools/"))
     assertPage($(".source") && $(".findings"), "tool data");
   if (path.includes("-vs-")) assertPage(tools.length === 2, "comparison");
-  if (path === "/rankings/")
-    assertPage(tools.length === rows.length, "overall ranking");
+
   function assertPage(condition, content) {
     if (!condition) throw new Error("Missing " + content + " at " + path);
   }

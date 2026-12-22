@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const { qualityReport } = require("./quality");
 const { buildHistory } = require("./history");
 const { checkLinks, pageRevision, publish } = require("./publication");
 const assert = require("node:assert/strict");
@@ -36,10 +37,20 @@ async function generate(output) {
     }
   }
   fs.cpSync("site", output, { recursive: true });
-  const { history, dates } = buildHistory(
-    fs.readFileSync("site/data.json"),
-    write,
-  );
+  const {
+    history,
+    dates,
+    previous: priorSnapshot,
+    catalog,
+  } = buildHistory(fs.readFileSync("site/data.json"), write);
+  const quality = qualityReport(data, priorSnapshot, dates);
+  write("dataset/quality.json", JSON.stringify(quality, null, 1) + "\n");
+  if (quality.missing.length)
+    console.warn(
+      "::warning::Missing UTC snapshots: " + quality.missing.join(", "),
+    );
+  for (const issue of quality.issues)
+    console.warn("::warning::" + JSON.stringify(issue));
   const paths = publicPaths(slugs, dates);
   write(
     "history.js",
@@ -47,13 +58,17 @@ async function generate(output) {
       JSON.stringify(history) +
       ";\nconst archiveDates = " +
       JSON.stringify(dates) +
+      ";\nconst dataQuality=" +
+      JSON.stringify(quality) +
       ";\n",
   );
 
-  function exportFiles() {
+  function exportFiles(catalog) {
     const ranked = indexRows.map(
       ({
         tool,
+        zero,
+        hundred,
         rank,
         score,
         coverage,
@@ -74,6 +89,10 @@ async function generate(output) {
         distribution,
         community,
         ecosystem,
+        score_fill_0: zero.score,
+        rank_fill_0: zero.rank,
+        score_fill_100: hundred.score,
+        rank_fill_100: hundred.rank,
         rank_change_7d: week,
         rank_change_30d: month,
         issue_7d: weekIssue,
@@ -91,23 +110,33 @@ async function generate(output) {
       ),
     }));
     const today = Object.fromEntries(
-      indexRows.map(({ tool, rank, score, coverage, channelSet, stale }) => [
-        tool.name,
-        { rank, score, coverage, channelSet, stale },
-      ]),
+      indexRows.map(
+        ({ tool, rank, score, coverage, channelSet, sourceIds, stale }) => [
+          tool.name,
+          { rank, score, coverage, channelSet, sourceIds, stale },
+        ],
+      ),
     );
     return {
       "latest.json": data,
       "latest.csv": csv.join("\r\n"),
       "agents.json": agents,
-      "rankings.json": { date: data.date, version: 1, rankings: ranked },
+      "rankings.json": {
+        date: data.date,
+        version: htiVersion,
+        catalog,
+        rankings: ranked,
+      },
       "rankings.csv": [
         Object.keys(ranked[0]),
         ...ranked.map((row) => Object.values(row)),
       ].join("\r\n"),
       "history.json": { ...snapshots, [data.date]: today },
       "methodology.json": {
-        version: 1,
+        version: htiVersion,
+        sensitivity:
+          "Re-rank the full catalog with all missing dimensions set to 0 or 100. Official scores use 50.",
+        versions: originURL + "/dataset/versions.json",
         weights: { distribution: 0.6, community: 0.2, ecosystem: 0.2 },
         percentile: "100 * (N - midrank) / (N - 1)",
         singleton: 50,
@@ -116,7 +145,8 @@ async function generate(output) {
           "max(npm 30d, Homebrew 30d, PyPI last month) by percentile",
         community: "GitHub stars",
         ecosystem: "VS Code installs",
-        changes: "Exact UTC dates, fresh observations and matching channels",
+        changes:
+          "Exact UTC dates, fresh observations and matching channel and source identifiers",
         url: originURL + "/methodology/",
       },
     };
@@ -145,6 +175,35 @@ async function generate(output) {
       )["@graph"][0].mainEntity;
       if (!entity.url?.startsWith("https://"))
         throw new Error("Missing project URL for " + title);
+    }
+    const path = readRoute(location.pathname, location.search).path;
+    function verifyRoster(label, actual, expected) {
+      const key = (items) => JSON.stringify(items.slice().sort());
+      if (key(actual) !== key(expected))
+        throw new Error(
+          "Catalog mismatch in " + label + " at " + location.pathname,
+        );
+    }
+    const all = rows.map((tool) => tool.slug);
+    if (path === "/compare/")
+      verifyRoster(
+        "picker",
+        Array.from(main.querySelectorAll("[data-pick]"), (b) => b.dataset.pick),
+        all,
+      );
+    if ($("#rankings")) {
+      const links = (selector) =>
+        Array.from(main.querySelectorAll(selector), (a) =>
+          a.pathname.split("/").at(-2),
+        );
+      verifyRoster("directory", links(".directory .tool"), all);
+      const expected =
+        metric === "momentum"
+          ? momentum(indexRows).map((r) => r.tool.slug)
+          : rows
+              .filter((tool) => metric === "overall" || tool[metric])
+              .map((tool) => tool.slug);
+      verifyRoster("leaderboard", links("#rankings tbody .tool"), expected);
     }
     for (const control of main.querySelectorAll("button,input,select"))
       control.disabled = true;
@@ -248,7 +307,24 @@ async function generate(output) {
         await page.goto(originURL + pathname);
         await page.waitForSelector("main h1", { timeout: 5000 });
         assert.deepEqual(errors, [], pathname + " " + errors.join(", "));
-        if (pathname === "/") writeDatasets(await page.evaluate(exportFiles));
+        if (pathname === "/") {
+          const files = await page.evaluate(exportFiles, catalog);
+          const expected = Object.keys(data.products).sort();
+          for (const records of [
+            files["agents.json"],
+            files["rankings.json"].rankings,
+          ]) {
+            assert.deepEqual(records.map((item) => item.name).sort(), expected);
+          }
+          for (const file of ["latest.csv", "rankings.csv"]) {
+            const names = files[file]
+              .split("\r\n")
+              .slice(1)
+              .map((line) => line.split(",")[0]);
+            assert.deepEqual([...new Set(names)].sort(), expected, file);
+          }
+          writeDatasets(files);
+        }
         const imagePath = pathname + "share.png";
         const { html, anchors, revisionText, ...info } =
           await page.evaluate(serializePage);

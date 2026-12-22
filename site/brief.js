@@ -237,7 +237,7 @@ const signed = (value) =>
 function rankChange(row, key) {
   const issue = row[key + "Issue"];
   if (issue === "stale") return t("⚠ Stale", "⚠ 旧数据");
-  if (issue === "coverage") return t("Channels changed", "渠道变更");
+  if (issue === "coverage") return t("Sources changed", "来源变更");
   return signed(row[key]);
 }
 
@@ -247,6 +247,14 @@ function dimensions() {
     ["community", t("Community", "社区")],
     ["ecosystem", t("Ecosystem", "生态")],
   ];
+}
+
+function coverageLabel(count) {
+  const labels = t(
+    ["None", "Limited", "Partial", "Full"],
+    ["无", "有限", "部分", "完整"],
+  );
+  return labels[count] + " · " + count + "/3";
 }
 
 function leaderboard(labels) {
@@ -285,7 +293,7 @@ function leaderboard(labels) {
         "coverage",
         t("Coverage", "覆盖"),
         (r) => r.coverage,
-        (r) => r.coverage + "/3",
+        (r) => coverageLabel(r.coverage),
       ],
       ...dimensions().map(([key, label]) => [
         key,
@@ -300,6 +308,10 @@ function leaderboard(labels) {
         (r) => r.month,
         (r) => rankChange(r, "month"),
       ],
+      ["score_fill_0", "", (r) => r.zero.score],
+      ["rank_fill_0", "", (r) => r.zero.rank],
+      ["score_fill_100", "", (r) => r.hundred.score],
+      ["rank_fill_100", "", (r) => r.hundred.rank],
       ["issue_7d", "", (r) => r.weekIssue],
       ["issue_30d", "", (r) => r.monthIssue],
       ["stale", "", (r) => r.stale],
@@ -390,26 +402,40 @@ function leaderboard(labels) {
   });
   const root = $("#rankings");
   root.innerHTML = `<div class="line rank-heading"><div class="row"><h2>${t("Agent rankings", "工具排行榜")}</h2><small id="count"></small></div><div class="row"><input type="search" placeholder="${t("Search all agents", "搜索全部工具")}" aria-label="${t("Search all agents", "搜索全部工具")}"><button id="export">${t("Export CSV", "导出 CSV")} ↓</button></div></div>
- <div class="line controls"><select aria-label="${t("Channel", "统计渠道")}">${Object.entries(
+ <div class="line controls"><select id="channel" aria-label="${t("Channel", "统计渠道")}">${Object.entries(
    options,
  )
    .map(
      ([k, l]) =>
        `<option value="${k}" ${metric === k ? "selected" : ""}>${l}</option>`,
    )
-   .join("")}</select>${npm ? period() : ""}</div>
+   .join(
+     "",
+   )}</select>${npm ? period() : ""}${overall ? `<select id="coverage" aria-label="${t("Minimum coverage", "最低覆盖度")}"><option value="0">${t("All levels", "全部覆盖度")}</option><option value="2">${t("At least 2/3", "至少 2/3")}</option><option value="3">${t("Full · 3/3", "完整 3/3")}</option></select>` : ""}</div>
  <div id="other-matches" aria-live="polite" hidden></div>
  <div class="table"><table><thead><tr>${shown.map(([key, label, get]) => `<th class="${key}" scope="col">${get ? `<button data-sort="${key}">${label}</button>` : label}</th>`).join("")}</tr></thead><tbody></tbody></table></div>
  <p id="empty" hidden>${movers && !items.length ? t("No comparable data from seven days ago.", "暂无可与 7 天前对比的数据。") : t("No matching agents", "没有匹配的工具")}</p>
  <p class="caption">${caption || (npm ? date(days - 1) + " — " + data.end + " · " + t("Share uses all tracked npm downloads. Counts include updates and automation, so they cannot measure unique users.", "份额按全部样本包下载量计算，包含更新和自动化请求，无法代表独立用户数。") : metric === "brew" ? t("Homebrew installs over 30 days. Direct installers and other distribution channels are excluded.", "仅统计 Homebrew 近 30 天安装量，不含官网安装脚本及其他渠道。") : t("Counters use each source’s reporting window.", "各指标按来源自身的统计窗口展示。"))} <a href="${url("/methodology/")}">${t("Methodology", "统计方法")} ↗</a></p>`;
-  let sort = cols[2][0],
-    asc = false,
+  const params = new URLSearchParams(location.search);
+  const search = root.querySelector("input");
+  search.value = params.get("q") || "";
+  const coverage = $("#coverage");
+  if (coverage && ["2", "3"].includes(params.get("coverage")))
+    coverage.value = params.get("coverage");
+  let sort = shown.some(([key, , get]) => get && key === params.get("sort"))
+      ? params.get("sort")
+      : cols[2][0],
+    asc = sort === params.get("sort") && params.get("order") === "asc",
     visible = [];
   function draw() {
-    const query = $("input").value.trim().toLowerCase();
+    const query = search.value.trim().toLowerCase();
     const get = cols.find((c) => c[0] === sort)[2];
     visible = items
-      .filter((r) => matchesTool(r.tool, query))
+      .filter(
+        (r) =>
+          (!coverage || r.coverage >= Number(coverage.value)) &&
+          matchesTool(r.tool, query),
+      )
       .sort((a, b) => {
         const x = get(a),
           y = get(b);
@@ -455,25 +481,54 @@ function leaderboard(labels) {
       .join("");
   }
   draw();
-  $("input").oninput = draw;
+  function update() {
+    const query = new URLSearchParams(location.search);
+    for (const [key, value] of Object.entries({
+      q: search.value,
+      sort,
+      order: asc ? "asc" : "desc",
+      coverage: coverage?.value,
+    })) {
+      if (value && (key !== "coverage" || value !== "0")) query.set(key, value);
+      else query.delete(key);
+    }
+    history.replaceState(null, "", "?" + query + location.hash);
+    const { path } = readRoute(location.pathname, location.search);
+    $("#lang").href = localized(path, !zh) + location.search + location.hash;
+    draw();
+    updateMetadata(path, false, path === rankingPaths.npm && days !== 30);
+  }
+  search.oninput = update;
+  if (coverage) coverage.onchange = update;
   root.querySelectorAll("[data-sort]").forEach(
     (b) =>
       (b.onclick = () => {
         const key = b.dataset.sort;
         asc = key === sort ? !asc : ["rank", "agent", "overall"].includes(key);
         sort = key;
-        draw();
+        update();
       }),
   );
-  $("select").onchange = (e) => {
+  $("#channel").onchange = (e) => {
     metric = e.target.value;
+    const params = new URLSearchParams(location.search);
+    params.delete("channel");
+    if (days === 30) params.delete("days");
+    else params.set("days", days);
     if (main.classList.contains("rankingsPage")) {
-      location.assign(rankingURL(metric) + "#rankings");
+      location.assign(
+        url(rankingPaths[metric]) +
+          (params.size ? "?" + params : "") +
+          "#rankings",
+      );
       return;
     }
-    history.replaceState(null, "", `?channel=${metric}&days=${days}#rankings`);
+    params.set("view", "brief");
+    params.set("channel", metric);
+    history.replaceState(null, "", "?" + params + "#rankings");
     $("#lang").href = localized("/", !zh) + location.search + location.hash;
     leaderboard(labels);
+    updateMetadata("/", false, false);
   };
   $("#export").onclick = () => {
     const fields = cols.filter((c) => c[2]);

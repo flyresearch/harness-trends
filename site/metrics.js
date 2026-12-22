@@ -68,6 +68,34 @@ function channelRankings(tools, channel) {
   );
 }
 
+// Append a release when the scoring rules change.
+const htiReleases = [{ from: "2026-12-21", version: 1 }];
+const htiVersion = htiReleases.at(-1).version;
+function weightedScore({ distribution, community, ecosystem }, missing) {
+  const points =
+    (6 * (distribution ?? missing) +
+      2 * (community ?? missing) +
+      2 * (ecosystem ?? missing)) /
+    10;
+  return Number(points.toFixed(6));
+}
+
+// Apply the same assumption to the entire catalog before ranking each scenario.
+function sensitivity(index) {
+  for (const [name, missing] of [
+    ["zero", 0],
+    ["hundred", 100],
+  ]) {
+    const scenario = index.map((entry) => ({
+      entry,
+      score: weightedScore(entry, missing),
+    }));
+    for (const { entry, score, rank } of rankBy(scenario))
+      entry[name] = { score, rank };
+  }
+  return index;
+}
+
 function harnessIndex(tools) {
   const entries = tools.map((tool) => ({ tool, channels: {} }));
   for (const key of ["npm", "brew", "py", "gh", "vs"]) {
@@ -106,20 +134,19 @@ function harnessIndex(tools) {
       const coverage = [distribution, community, ecosystem].filter(
         (v) => v !== null,
       ).length;
-      const score =
-        (6 * (distribution ?? 50) +
-          2 * (community ?? 50) +
-          2 * (ecosystem ?? 50)) /
-        10;
+      const score = weightedScore({ distribution, community, ecosystem }, 50);
       return {
         tool,
         channels,
         channelSet: Object.keys(channels).join("|"),
+        sourceIds: Object.keys(channels)
+          .map((key) => tool[key].id)
+          .join("|"),
         distribution,
         community,
         ecosystem,
         coverage,
-        score: Number(score.toFixed(6)),
+        score,
         stale: Object.values(tool).some((v) => v?.error),
       };
     }),
@@ -133,6 +160,7 @@ function comparisonIssue(current, previous) {
   if (
     (previous.channelSet != null &&
       previous.channelSet !== current.channelSet) ||
+    (previous.sourceIds != null && previous.sourceIds !== current.sourceIds) ||
     (previous.coverage != null && previous.coverage !== current.coverage)
   )
     return "coverage";
@@ -188,6 +216,9 @@ if (typeof module !== "undefined")
     rollingShares,
     windowTotal,
     harnessIndex,
+    sensitivity,
+    htiVersion,
+    htiReleases,
     indexChanges,
     momentum,
   };

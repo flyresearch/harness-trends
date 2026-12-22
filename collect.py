@@ -128,6 +128,15 @@ def request(job):
     return name, t, dict(d, error=reason)
 
 
+def reusable(channel, previous, item):
+    if channel == "npm" or previous.get("id") != item["id"] or "value" not in previous:
+        return False
+    if not previous.get("asof"):
+        return False
+    age = (today - date.fromisoformat(previous["asof"])).days
+    return 0 <= age <= 7
+
+
 def refresh():
     old = json.loads(file.read_text()) if file.exists() else {}
     with urlopen(
@@ -154,7 +163,7 @@ def refresh():
             if "error" in item:
                 print(name, t, item["error"])
                 prev = old.get("products", {}).get(name, {}).get(t, {})
-                if t == "npm" or prev.get("id") != item["id"] or "value" not in prev:
+                if not reusable(t, prev, item):
                     failed.append((name, t))
                 else:
                     item = dict(prev, error=item["error"])

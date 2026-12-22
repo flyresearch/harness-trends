@@ -129,3 +129,56 @@ test("failed builds preserve output and successful builds remove stale files", a
   assert.deepEqual(fs.readdirSync(destination), ["index.html"]);
   assert.deepEqual(fs.readdirSync(root), ["dist"]);
 });
+
+test("catalog fingerprints ignore counts and ordering but distinguish package changes", () => {
+  const { snapshotVersion } = require("./history");
+  const catalog = (products) =>
+    snapshotVersion({ products }, JSON.stringify(products)).catalog;
+  const x = { gh: { id: "x", value: 12 } };
+  const y = { brew: { id: "y", value: 1 } };
+  assert.equal(
+    catalog({ x, y }),
+    catalog({ y, x: { gh: { id: "x", value: 321 } } }),
+  );
+  assert.notEqual(
+    catalog({ x, y }),
+    catalog({ x, y: { brew: { id: "z", value: 1 } } }),
+  );
+});
+
+test("quality flags gaps, stale observations, cumulative declines and extreme changes", () => {
+  const { qualityReport } = require("./quality");
+  const previous = {
+    date: "2026-12-20",
+    products: {
+      A: {
+        gh: { id: "a", asof: "2026-12-20", value: 101 },
+        brew: { id: "b", asof: "2026-12-20", value: 1000 },
+      },
+    },
+  };
+  const current = {
+    date: "2026-12-21",
+    end: "2026-12-20",
+    products: {
+      A: {
+        gh: { id: "a", asof: "2026-12-21", value: 100 },
+        brew: { id: "b", asof: "2026-12-21", value: 100 },
+        vs: { error: "timeout", asof: "2026-12-18", value: 30 },
+        npm: { value: [100, 120, 120, 120, 120, 120, 120, 600] },
+      },
+    },
+  };
+  const report = qualityReport(current, previous, [
+    current.date,
+    previous.date,
+    "2026-12-18",
+  ]);
+  assert.deepEqual(report.missing, ["2026-12-19"]);
+  assert.deepEqual(
+    report.issues.map((i) => i.reason),
+    ["decrease", "drop", "stale", "spike"],
+  );
+  assert.equal(report.issues[2].age, 3);
+  assert.deepEqual(qualityReport(current, null, [current.date]).missing, []);
+});

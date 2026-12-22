@@ -26,6 +26,16 @@ class Tests(unittest.TestCase):
                 else:
                     c.count(v["value"])
 
+    @patch.object(c, "today", date(2026, 12, 22))
+    def test_retention_limit(self):
+        item = {"id": "example"}
+        old = dict(item, value=0, asof="2026-12-15")
+        self.assertTrue(c.reusable("gh", old, item))
+        self.assertFalse(c.reusable("npm", old, item))
+        self.assertFalse(c.reusable("gh", dict(old, id="other"), item))
+        for day in ("2026-12-14", "2026-12-23"):
+            self.assertFalse(c.reusable("gh", dict(old, asof=day), item))
+
     def test_invalid(self):
         for v in [-1, None, True, "3"]:
             self.assertRaises(ValueError, c.count, v)

@@ -210,10 +210,35 @@ function downloads() {
     ],
     ["rankings.json", t("HTI scores and dimensions", "HTI 得分与分项")],
     ["rankings.csv", t("HTI rankings", "HTI 排行榜")],
+    ["quality.json", t("Data quality checks", "数据质量检查")],
+    ["versions.json", t("Snapshot and catalog versions", "快照和目录版本")],
     ["history.json", t("Daily HTI history", "HTI 历史记录")],
     ["methodology.json", t("HTI weights and rules", "HTI 权重与规则")],
     [data.date + ".json", t("Dated snapshot", "按日期归档的快照")],
   ];
+}
+
+function qualitySummary() {
+  if (typeof dataQuality === "undefined") return "";
+  const { first, days: count, missing, issues } = dataQuality;
+  const reasons = {
+    stale: t("retained observation", "沿用旧数据"),
+    spike: t("large increase", "大幅上升"),
+    drop: t("large decrease", "大幅下降"),
+    decrease: t("cumulative counter fell", "累计值回退"),
+  };
+  const warnings = issues.map((issue) => {
+    const values =
+      issue.reason === "stale"
+        ? issue.asof + " · " + issue.age + t(" days old", " 天前")
+        : `${issue.baseline} (${num(issue.before)}) → ${issue.asof} (${num(issue.after)})`;
+    return `<li>${issue.name} · ${channelLabels()[issue.channel]} · ${reasons[issue.reason]} · ${values}</li>`;
+  });
+  return `<h2 id="quality">${t("Data quality", "数据质量")}</h2>
+ <p>${first} — ${data.date} UTC · ${count} ${t("daily snapshots", "个每日快照")} · ${issues.length} ${t("counter flags", "项指标提醒")}</p>
+ <p>${missing.length ? t("Missing UTC dates", "缺失的 UTC 日期") + " · " + missing.join(", ") : t("All dates since tracking began are present.", "自开始跟踪以来，所有日期均有快照。")}</p>
+ ${warnings.length ? `<ul>${warnings.join("")}</ul>` : ""}
+ <p>${t("We flag declines in cumulative counters and changes of at least 100 that reach five times the baseline or fall to one fifth. Daily npm counts use the same weekday last week. Other channels use the previous UTC day. Flags preserve reported values. Non-npm observations can be retained for up to seven days before publication pauses.", "累计值回退会触发提醒。相差至少 100 且达到基线 5 倍或降至基线的五分之一也会触发提醒。npm 日下载量对比上周同一天，其他渠道对比前一 UTC 日。提醒保留原始数值。非 npm 数据最多沿用 7 天，超期后暂停发布。")}</p>`;
 }
 
 function referenceContent(view, month) {
@@ -261,6 +286,7 @@ function referenceContent(view, month) {
           `<a class="source" href="/dataset/${file}" download>${label}<b>${file} ↓</b></a>`,
       )
       .join("")}
+    ${qualitySummary()}
     <p>${method} · ${archive}</p></article>`;
   return `<article><p>${rankingSummary()}</p>${indexMethod()}
     <h2>${t("How to cite HTI", "如何引用 HTI")}</h2>

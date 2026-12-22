@@ -256,3 +256,41 @@ test("tool pages show current scores when the history script fails", async () =>
   assert.match(main.innerHTML, /Antigravity CLI/);
   assert.match(main.innerHTML, /Homebrew installs/);
 });
+
+test("sensitivity recomputes the entire catalog, preserving ties and official scores", () => {
+  const { sensitivity } = require("./site/metrics");
+  const tools = [
+    { name: "A", brew: { value: 50 }, gh: { value: 100 }, vs: { value: 20 } },
+    { name: "B", brew: { value: 80 } },
+    { name: "C", brew: { value: 80 } },
+  ];
+  const index = sensitivity(harnessIndex(tools));
+  const full = index.find((r) => r.tool.name === "A");
+  assert.equal(full.zero.score, full.hundred.score);
+  const tied = index.filter((r) => r.coverage === 1);
+  assert.deepEqual(tied[0].hundred, tied[1].hundred);
+  assert.equal(tied[0].score, 65);
+  assert.equal(tied[0].zero.score, 45);
+  assert.equal(tied[0].hundred.score, 85);
+  const mixed = sensitivity(
+    harnessIndex([
+      { name: "A", brew: { value: 90 }, gh: { value: 1 }, vs: { value: 1 } },
+      { name: "B", brew: { value: 80 } },
+      { name: "C", brew: { value: 70 }, gh: { value: 2 }, vs: { value: 2 } },
+    ]),
+  );
+  assert.deepEqual(
+    [mixed[0].rank, mixed[0].zero.rank, mixed[0].hundred.rank],
+    [1, 1, 2],
+  );
+});
+
+test("a package replacement on the same channel breaks rank comparisons", () => {
+  const entry = (id) =>
+    harnessIndex([{ name: "Agent", gh: { id, value: 99 } }])[0];
+  const history = { "2026-12-14": { Agent: entry("old") } };
+  const [row] = indexChanges([entry("new")], history, "2026-12-21");
+  assert.equal(row.weekIssue, "coverage");
+  assert.equal(row.week, null);
+  assert.equal(row.gain, null);
+});

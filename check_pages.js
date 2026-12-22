@@ -39,6 +39,15 @@ async function check(browser) {
     assert.equal((await entity()).url, originURL + path);
   }
   assert.equal(await page.locator(".picker[open]").count(), 0);
+  await visit("/compare/?compare=invalid-id");
+  assert.equal(await page.locator(".comparison").count(), 0);
+  assert.equal((await entity()).mainEntity, undefined);
+  await page.waitForSelector(".findings[role=alert]");
+  await page.click("[data-pick=codex]");
+  assert.equal((await entity()).mainEntity.numberOfItems, 1);
+  await visit("/zh/compare/?compare=agy,invalid-id");
+  assert.equal((await entity()).mainEntity.numberOfItems, 1);
+  await page.waitForSelector(".findings[role=alert]");
   await visit("/compare/?compare=agy,aider");
   assert.deepEqual(
     (await entity()).mainEntity.itemListElement.map(
@@ -79,6 +88,44 @@ async function check(browser) {
   await page.click('[data-days="30"]');
   assert.match((await entity()).description, /30 天/);
   assert.equal(await page.locator('[property="og:image"]').count(), 1);
+  await page.fill("input", "codex");
+  await page.click('[data-sort="agent"]');
+  await page.click('[data-days="90"]');
+  await page.reload();
+  await ready();
+  assert.equal(await page.inputValue("input"), "codex");
+  assert.equal(
+    await page.locator("th.agent").getAttribute("aria-sort"),
+    "ascending",
+  );
+  assert.equal(await page.locator("tbody tr").count(), 1);
+  await visit("/");
+  await page.selectOption("#channel", "brew");
+  await page.reload();
+  await ready();
+  assert.equal(new URL(page.url()).pathname, "/");
+  assert.equal(await page.inputValue("#channel"), "brew");
+  await visit("/rankings/");
+  const scores = await page.evaluate(() =>
+    fetch("/dataset/rankings.json").then((r) => r.json()),
+  );
+  for (const limit of [2, 3]) {
+    await page.selectOption("#coverage", String(limit));
+    const expected = scores.rankings.filter((r) => r.coverage >= limit);
+    assert.deepEqual(
+      await page.locator("tbody .rank").allTextContents(),
+      expected.map((r) => String(r.rank)),
+    );
+  }
+  await visit("/tools/antigravity-cli/");
+  await page.click(".sensitivity summary");
+  const agy = scores.rankings.find((r) => r.slug === "antigravity-cli");
+  assert.deepEqual(
+    await page.locator(".sensitivity b").allTextContents(),
+    [agy.score_fill_0, agy.score, agy.score_fill_100].map((s) => s.toFixed(1)),
+  );
+  await visit("/zh/dataset/");
+  await page.waitForSelector("#quality");
   for (const timeout of [false, true]) {
     if (timeout)
       await page.addInitScript(() => {

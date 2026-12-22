@@ -1,6 +1,7 @@
 "use strict";
 const { execFileSync } = require("node:child_process");
-const { harnessIndex } = require("./site/metrics");
+const { createHash } = require("node:crypto");
+const { harnessIndex, htiVersion, htiReleases } = require("./site/metrics");
 
 // Git emits a size in bytes followed by the raw blob and a single newline.
 // Bound each batch so a long archive never has to fit in memory.
@@ -46,7 +47,33 @@ function* snapshots(current, git = execFileSync) {
   }
 }
 
+function snapshotVersion(snapshot, raw) {
+  const catalog = Object.keys(snapshot.products)
+    .sort()
+    .map((name) => {
+      const channels = snapshot.products[name];
+      return [
+        name,
+        Object.keys(channels)
+          .sort()
+          .map((key) => [key, channels[key].id]),
+      ];
+    });
+  const digest = (value) => createHash("sha256").update(value).digest("hex");
+  return {
+    htiVersion:
+      htiReleases.findLast((release) => release.from <= snapshot.date)
+        ?.version ?? null,
+    catalog: digest(JSON.stringify(catalog)),
+    snapshot: digest(raw),
+    npmEnd: snapshot.end,
+    tools: catalog.length,
+  };
+}
+
 function buildHistory(current, write, git) {
+  const versions = {};
+  let previous;
   const history = {};
   const dates = [];
   let today;
@@ -57,6 +84,8 @@ function buildHistory(current, write, git) {
       throw new Error("Snapshot date precedes published history");
     write("dataset/" + day + ".json", raw);
     dates.push(day);
+    versions[day] = snapshotVersion(snapshot, raw);
+    if (day < today && (!previous || day > previous.date)) previous = snapshot;
     const age = (Date.parse(today) - Date.parse(day)) / 86400000;
     if (!age || age > 90) continue;
     const tools = Object.entries(snapshot.products).map(([name, values]) => ({
@@ -65,14 +94,27 @@ function buildHistory(current, write, git) {
     }));
     history[day] = Object.fromEntries(
       harnessIndex(tools).map(
-        ({ tool, rank, score, stale, coverage, channelSet }) => [
+        ({ tool, rank, score, stale, coverage, channelSet, sourceIds }) => [
           tool.name,
-          { rank, score, stale, coverage, channelSet },
+          { rank, score, stale, coverage, channelSet, sourceIds },
         ],
       ),
     );
   }
-  return { history, dates: dates.sort().reverse() };
+  write(
+    "dataset/versions.json",
+    JSON.stringify(
+      { recalculatedWith: htiVersion, hash: "SHA-256", snapshots: versions },
+      null,
+      1,
+    ) + "\n",
+  );
+  return {
+    history,
+    dates: dates.sort().reverse(),
+    previous,
+    catalog: versions[today].catalog,
+  };
 }
 
-module.exports = { buildHistory };
+module.exports = { buildHistory, snapshotVersion };

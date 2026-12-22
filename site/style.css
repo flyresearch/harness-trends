@@ -888,6 +888,7 @@ th.asof {
 #rankings .hti b {
   color: var(--accent);
 }
+#rankings td.coverage,
 #rankings .tool {
   white-space: nowrap;
 }

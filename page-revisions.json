@@ -1,27 +1,27 @@
 {
   "/": {
-    "digest": "8e7f9994e7134b4efbb68cbe3d78f1e7f24889c2b26e0ba6b1875c6f75c3533d",
-    "lastmod": "2026-12-21"
+    "digest": "5a0b7482e2278f07af197ef26096bce12ea23ed65bec0b287d1c708dddc30bc7",
+    "lastmod": "2026-12-22"
   },
   "/compare/": {
-    "digest": "3a219b03d4eb4252ce559b1c8300634fdf0b28bbd5bd89fcff09791e3490f50a",
-    "lastmod": "2026-12-21"
+    "digest": "22bc984d6cf5b5adea43f744667af1787285902bd3d08faf7996656273b5a190",
+    "lastmod": "2026-12-22"
   },
   "/methodology/": {
-    "digest": "1ad6cfa8f341984e893de16b63977c4fd894cfeba1f8a57c0a5f5877f3556214",
-    "lastmod": "2026-12-21"
+    "digest": "21bac9381064cee5736523f16b6da6a30a8c189b143bd9d869670cea26ed8e76",
+    "lastmod": "2026-12-22"
   },
   "/index/harness-trends-index/": {
-    "digest": "c4f5a0c0c2014bcf0c23aca616abaa356443d4bd867b4a8a7da8d7653ef8b5c2",
-    "lastmod": "2026-12-21"
+    "digest": "45e5783c700c381deeaabc4a85504b921b6aee09d987db0692d2f0e011381a70",
+    "lastmod": "2026-12-22"
   },
   "/about/": {
     "digest": "9622ed1b9c75e707ba0bed35d4427bfafe52142034ba79cd27961027798c4ee9",
     "lastmod": "2026-12-21"
   },
   "/dataset/": {
-    "digest": "f8756dc061a0f4e637e77dd0a74510dbd8ef682aa8bcc26da1d380ba51f219b6",
-    "lastmod": "2026-12-21"
+    "digest": "cb688d391fdcaf3bbd0649b744455db13d25fc28bb58c7eeadd37a869de311e2",
+    "lastmod": "2026-12-22"
   },
   "/dataset/archive/": {
     "digest": "9cea01938ae42ba684c48a210579981e2460930d928afefe52e38d978cdc0e70",
@@ -32,220 +32,220 @@
     "lastmod": "2026-12-21"
   },
   "/rankings/": {
-    "digest": "cd3082308dedc085c2becc7c31d90f99bf8ce43b8f773b84a7b3a1d008f4f1fe",
-    "lastmod": "2026-12-21"
+    "digest": "afa971b0c08fc3fb6bba10be9c8e65c97aa73bafa606d17857e1cf611aa51d4d",
+    "lastmod": "2026-12-22"
   },
   "/rankings/npm/": {
-    "digest": "56243a9de03697c1bae01f6d860e6f5873f4a552126e89977134f48ec9c91a0e",
-    "lastmod": "2026-12-21"
+    "digest": "476482f88529fdefbf1e643be98d9892d435a8e54446083993f46b75d46e07c4",
+    "lastmod": "2026-12-22"
   },
   "/rankings/homebrew/": {
-    "digest": "74460bed963f569d0ae716381b72a6b6729fe97d21d5872206f770bcd801afb2",
-    "lastmod": "2026-12-21"
+    "digest": "073039cca19251bcfb5a461850c41d8ae213f4b7f8858104a27dcc5b48bc142c",
+    "lastmod": "2026-12-22"
   },
   "/rankings/github/": {
-    "digest": "698f760a907e20da82b6e760a9d4eaafa5b102368b01faff698570f12f8b5b0b",
-    "lastmod": "2026-12-21"
+    "digest": "218505e0c8ce4d5e47c9a33fb239ddeb1f5ea6fc13af0b57b5fea75f6982c12f",
+    "lastmod": "2026-12-22"
   },
   "/rankings/vscode/": {
-    "digest": "1d09ed0479cd68a6f54c2f0578eca97f68ff1596feffacf44f08296c3635cbb9",
-    "lastmod": "2026-12-21"
+    "digest": "952e9f0a763e9ec9ec82e83a88ea438a9cbd6de24a8c9cfda725c5711db526e3",
+    "lastmod": "2026-12-22"
   },
   "/rankings/pypi/": {
-    "digest": "082acc62098ca9f17492eeb66d992c3994fa1188a893e90261eaef92469a77c4",
-    "lastmod": "2026-12-21"
+    "digest": "c14c8e3b47fe0617deab648e0fa95cdeefe730fd4eb0b7588977d435f3bf1181",
+    "lastmod": "2026-12-22"
   },
   "/rankings/momentum/": {
-    "digest": "94c6fdd010e38c764ba4e3c4700d7ff3d616a63be80d48897279ae030398ba39",
-    "lastmod": "2026-12-21"
+    "digest": "508e84deb19b44321346b12d693ebcf7196df3803ee692fc55ebf538b376b91e",
+    "lastmod": "2026-12-22"
   },
   "/tools/codex/": {
-    "digest": "06c9e960f8250b8cbe84a21fdb2c16c84e3359cb856c7197247dfb5fe1f545a0",
-    "lastmod": "2026-12-21"
+    "digest": "6b0c22075e348bc52d5cd81b5713e17a7a204652c04292c5eed385d8e4130d84",
+    "lastmod": "2026-12-22"
   },
   "/tools/claude-code/": {
-    "digest": "c890fd408a54d4be166a7520722dd4aab2c0e6d735ade703caf173c86319d1ae",
-    "lastmod": "2026-12-21"
+    "digest": "9764ce16c53516c18107fa1ff15c7eba9a888b17596f6c28fcbc52f31f972ebd",
+    "lastmod": "2026-12-22"
   },
   "/tools/pi/": {
-    "digest": "9c8166ca4a661242b88e2375d8ae06dab7c9cc22e3bd43d8129178d3c8b63b8e",
-    "lastmod": "2026-12-21"
+    "digest": "62f7617c2342e4a0edf464d4d6b3ba293d6383d65538faaf90d46f22c5951f67",
+    "lastmod": "2026-12-22"
   },
   "/tools/opencode/": {
-    "digest": "d252a819d226210dd50c450dfce333195b619cd42bb53bbc11d6b9ce2a380793",
-    "lastmod": "2026-12-21"
+    "digest": "3b186b53d5c4370b46903cc811445dc21839b12b095baabe728759cd8cdeceb7",
+    "lastmod": "2026-12-22"
   },
   "/tools/github-copilot/": {
-    "digest": "089a435445245980a2eef1d61e1c0849328d9d576aa27f591ea3022f23e12637",
-    "lastmod": "2026-12-21"
+    "digest": "a8d1edc793d6681e6de471211cd24d0c3e4025ff675b566ec2dbd365c5b7e33f",
+    "lastmod": "2026-12-22"
   },
   "/tools/deepseek-harness/": {
-    "digest": "d1243cdec760584a98c549a2d3db2e463733b659d05725fd78cb8e5fb6b10f8e",
-    "lastmod": "2026-12-21"
+    "digest": "e6ea500cff869ebd4cd6f22f9d32ffa786b00e984863f703ce0c9d2ac5bb9ebc",
+    "lastmod": "2026-12-22"
   },
   "/tools/gemini-cli/": {
-    "digest": "bc8d8fd8197c0ffdbabca7c0c4dcb4738063fa8ef95bf7f3f0f42184bc3af1ec",
-    "lastmod": "2026-12-21"
+    "digest": "a645d413efe3c6bae647ef15ca5b6513d68d6fdbb76fc6a8ecbfbfabfc34a9c8",
+    "lastmod": "2026-12-22"
   },
   "/tools/oh-my-pi/": {
-    "digest": "6b400a85c039583386f3b9b8410f441524e2c767b5a44f50513b82a701f6210c",
-    "lastmod": "2026-12-21"
+    "digest": "60fc544bb0193c2c904561f0787f3724727c1070093e842372072b1065de7f5d",
+    "lastmod": "2026-12-22"
   },
   "/tools/kimi-code/": {
-    "digest": "36805c40dbd5b92db6028b245743fe51b190ae0e93b87a88cffb69437ca85965",
-    "lastmod": "2026-12-21"
+    "digest": "7a9738f8b74e163f60035bad36d7eb26f9c929c1abca4c48ffef74c8ab5d29ae",
+    "lastmod": "2026-12-22"
   },
   "/tools/qwen-code/": {
-    "digest": "45c547bae74819c77e80c8657af513a78b8db0ccd785f607dcbb6d079b6b5e5b",
-    "lastmod": "2026-12-21"
+    "digest": "149f10890b7c4cf0bb9c0a690618af137b96acaeb121805e197efe7a1b663a9f",
+    "lastmod": "2026-12-22"
   },
   "/tools/amp/": {
-    "digest": "0ec3bd5ef95d3ec375ab759af70d17cbc5ff3ddffd718048c8e8754ca591196c",
-    "lastmod": "2026-12-21"
+    "digest": "4691a15f3a406ad69b425d5effa78be4d17c9a585788a3c3d8358f6979f04988",
+    "lastmod": "2026-12-22"
   },
   "/tools/cline/": {
-    "digest": "b318dc1aa99412a5443fa2d1d995ad990970a7e2b9f26a5cb62e18a161450b64",
-    "lastmod": "2026-12-21"
+    "digest": "cc92d53ddb70e89d8c1b613a706b14774c8b72aedbb43ce4985c0cdc19d3b4dc",
+    "lastmod": "2026-12-22"
   },
   "/tools/factory-droid/": {
-    "digest": "ae17349a39936cd8361361d3bc6fdec32ada41653482cdd5aa56f6f0d16a944a",
-    "lastmod": "2026-12-21"
+    "digest": "f025b3fb6c9ffe7bb2e40be6407c010746922d955f0a948b98ea4d81a80e2706",
+    "lastmod": "2026-12-22"
   },
   "/tools/kilo-code/": {
-    "digest": "a5c669d9d8a3be7849ad8aa3c4688648078ecfb7953b32eaa1531de30feb5f6c",
-    "lastmod": "2026-12-21"
+    "digest": "acf4271b76603a0abf68b6324002b5dd535487389ac3c1fc2600987a5d6675d3",
+    "lastmod": "2026-12-22"
   },
   "/tools/kimi-cli-legacy/": {
-    "digest": "fd0369a076ae6ae73d59f5237e254d70eedd62c022442dd55496bdbac9692b0a",
-    "lastmod": "2026-12-21"
+    "digest": "93a9597b99186464d90e120efbb940f35a8f48fec3486d34e2f42dafb50b6cb5",
+    "lastmod": "2026-12-22"
   },
   "/tools/aider/": {
-    "digest": "b2a22c36ef1d2557eff3eb0cdae8b324832a29a1bb2477097eaa56b1ad7a0f0a",
-    "lastmod": "2026-12-21"
+    "digest": "6b71eb02afea76475f51bd2a4f07e2428e3f67917653cedf0d6d3e3d64d7809a",
+    "lastmod": "2026-12-22"
   },
   "/tools/mistral-vibe/": {
-    "digest": "3f0ee344d7c0e52ff360892876722a5061678b480c5776dbcd25bc2b56ffa208",
-    "lastmod": "2026-12-21"
+    "digest": "973a020113ff5ae6c5bcb12bddf896da86100b86779b9b27406e42ea0ce21191",
+    "lastmod": "2026-12-22"
   },
   "/tools/openhands-cli/": {
-    "digest": "6f438721d03ec69797940d6f62ca31b009d26a8eaf07af9863d9a08f1f9123f4",
-    "lastmod": "2026-12-21"
+    "digest": "d126f92555bf5821eaffe774c8ea4a0bad5f45fbda450a77366e55fc3155284d",
+    "lastmod": "2026-12-22"
   },
   "/tools/antigravity-cli/": {
-    "digest": "cb80cb9e25184c514729e616f109dc1d7975d126363e4fbc18f30e92dab63bb8",
-    "lastmod": "2026-12-21"
+    "digest": "c363b989bf92dd146a0cc7345cfa99490b5525b6f28353081b171228294bb338",
+    "lastmod": "2026-12-22"
   },
   "/tools/cursor-cli/": {
-    "digest": "0b1e3157f8538134976b1b4f86178822ea17757d517118a5bce878e4c13e6036",
-    "lastmod": "2026-12-21"
+    "digest": "ea3f24dbd1f5c1f112754ba0dc72d73ca960bca87cbb3e45d28f159761f14cf1",
+    "lastmod": "2026-12-22"
   },
   "/tools/kiro-cli/": {
-    "digest": "9505d9a2b163ef0dc217af7fa494cc02b756f1b6c3aaae06abb170521a4e24ee",
-    "lastmod": "2026-12-21"
+    "digest": "6b87bd2c5a267d7336cf710b2ee31ceca8d257fde8254dcc3d26542950618f4d",
+    "lastmod": "2026-12-22"
   },
   "/tools/grok-build/": {
-    "digest": "9ab08830cc4caf5553716161a61bf2bb30b49a745a8149b6adbceec9f4cb0c3c",
-    "lastmod": "2026-12-21"
+    "digest": "11801a03d1fab5185d6b88acc8f2b401aed7d7cf35c38352b3eb808b2f39f31d",
+    "lastmod": "2026-12-22"
   },
   "/tools/goose-cli/": {
-    "digest": "65b31d6c5b4dd309e818875df12b8a4db4fb8730979c9a1b22931670aff0ba86",
-    "lastmod": "2026-12-21"
+    "digest": "7536bb9a8345cb4bea990ec85a844947b6652475b86ba264e0888e8f9de201fe",
+    "lastmod": "2026-12-22"
   },
   "/tools/devin-cli/": {
-    "digest": "fdc7e1f0c1e70859f5dcfa206218a1a7508d7fe3e191201f0a88eb194e0f8179",
-    "lastmod": "2026-12-21"
+    "digest": "ac0eae78f44090b1bb8cb8e0883842eb38cbaf747977efe88f78fdd03c6f7815",
+    "lastmod": "2026-12-22"
   },
   "/tools/muse-code/": {
-    "digest": "762aea0741be07cc186190015497549e4188475a337ba0a8589deced650259d5",
-    "lastmod": "2026-12-21"
+    "digest": "b25dbb292e7f95b177baf26c9e481c756565c42ae24eed7b3eca7f22a137c7ff",
+    "lastmod": "2026-12-22"
   },
   "/tools/junie/": {
-    "digest": "78a640d97ae74ef52f4cf6d268975b1af9d11e8ec0cd597c04cd01f8f44b9606",
-    "lastmod": "2026-12-21"
+    "digest": "3c9f9e07b0d9b8053c4416a29909c997b86be0c64785e9976bc1805f33108484",
+    "lastmod": "2026-12-22"
   },
   "/compare/claude-code-vs-codex/": {
-    "digest": "4146bc38177482689ade10ef80622c6d3b826d31fa186622b6355ac6c405c376",
-    "lastmod": "2026-12-21"
+    "digest": "c78d9b748cfb3fe775e06a2f3e769b2aee2638bacd3c7fcb66e99186e4fa0bec",
+    "lastmod": "2026-12-22"
   },
   "/compare/claude-code-vs-gemini-cli/": {
-    "digest": "ce3e0c5b528d5eb67b5f1d51e07da7bcaa89fef23a165739a8450eacd17dc16c",
-    "lastmod": "2026-12-21"
+    "digest": "5dae63b8e2f4ff5e03f779d879b71b35e4c82be1093adc6d4bf475816b7638aa",
+    "lastmod": "2026-12-22"
   },
   "/compare/codex-vs-gemini-cli/": {
-    "digest": "e97fb28d7938cff39c7b5b933dec7302dda34f07779eac35e97b1fe043f6797d",
-    "lastmod": "2026-12-21"
+    "digest": "789155422d20c7f5528e89510c835b2481ebcffa56ed40441e3b28616b20250c",
+    "lastmod": "2026-12-22"
   },
   "/compare/claude-code-vs-opencode/": {
-    "digest": "35af95dbd4072fe21681421bed330f171ddba00a45d38124b6810c0890264797",
-    "lastmod": "2026-12-21"
+    "digest": "a743ca891a9218110d1b870f18412f89d2c4649845aa60eb5416f1d9c039453d",
+    "lastmod": "2026-12-22"
   },
   "/compare/claude-code-vs-cursor-cli/": {
-    "digest": "4cfc0bf08b019a696224654a88ea755708c181ddb4dd6ba0bbe1d84558502a81",
-    "lastmod": "2026-12-21"
+    "digest": "ed7c4c590589d02af0bd531c99f46377fca4cc20edfa2511d4ddd8a94f6c4a86",
+    "lastmod": "2026-12-22"
   },
   "/compare/claude-code-vs-antigravity-cli/": {
-    "digest": "df6d032ae50e35bcfdf3be4211313769887b1c708951a9576b83605f6ea6ae1a",
-    "lastmod": "2026-12-21"
+    "digest": "962c6b392b0ce741e266303dfcdaed11bb2cbc05f9f2962ed82d87f2206e9902",
+    "lastmod": "2026-12-22"
   },
   "/compare/codex-vs-opencode/": {
-    "digest": "7046ca20f00524bdab1f60e63c1a8eb38b4eba7321aed12671d3f79b60d9637b",
-    "lastmod": "2026-12-21"
+    "digest": "52c3efb4c641d4df34d13034c15ca01fd004318811303e7b6cf6b7490fa9b0de",
+    "lastmod": "2026-12-22"
   },
   "/compare/codex-vs-cursor-cli/": {
-    "digest": "15f299adc7fb2566fadbdc2eefec5fa6cd61a7e8018fef3dda4053039bcedd5f",
-    "lastmod": "2026-12-21"
+    "digest": "b6b61398776a9813b0d0e3be48b514e2483d5970218688fb77c917181ac2b403",
+    "lastmod": "2026-12-22"
   },
   "/compare/codex-vs-antigravity-cli/": {
-    "digest": "442171408564bfea9925f462718ab6b059433ef5a244287c3531b5066ee6afdf",
-    "lastmod": "2026-12-21"
+    "digest": "c419449ae1de3a2eae09fe017da318e7d0accb468827a56f835f67a6a4c57ec1",
+    "lastmod": "2026-12-22"
   },
   "/compare/gemini-cli-vs-antigravity-cli/": {
-    "digest": "1707001cd9c60dde551d022ba319ea9da61451e54477f6b84e23658c7615de60",
-    "lastmod": "2026-12-21"
+    "digest": "bd6437bc251a0f0d1fd0eb2626d3185977c0ff90e8bf4ab9391d981d8a8c7bd7",
+    "lastmod": "2026-12-22"
   },
   "/compare/claude-code-vs-github-copilot/": {
-    "digest": "2da9c717b328742e91de062278e414da261b78730063d18dde0fb418e3f65e77",
-    "lastmod": "2026-12-21"
+    "digest": "52b0d8681abc9b0a06651f3ab9ea2ab12267096e4fd7b48495633e331ec49bb2",
+    "lastmod": "2026-12-22"
   },
   "/compare/codex-vs-github-copilot/": {
-    "digest": "e85d3d0ff2b972a0e63700709a5e44d9a4cb94b6a69472dc6f898b4887d68055",
-    "lastmod": "2026-12-21"
+    "digest": "715068a2bb4e937ec42b50bcf35d4b50d6a177a4d7241277817a913915d63bac",
+    "lastmod": "2026-12-22"
   },
   "/compare/pi-vs-opencode/": {
-    "digest": "fb36f0031163d0bd0033d59051f433f804a0cfc312d83209a080268362a9faa5",
-    "lastmod": "2026-12-21"
+    "digest": "8002407286cf8cef4e09692b6d23379c6ad37656d3b268a0244fdfe03a2ac2a0",
+    "lastmod": "2026-12-22"
   },
   "/compare/pi-vs-claude-code/": {
-    "digest": "e98bd92442f3f73aab13cc58e925dcaa86677c41e8a2739bde05ed7e1e165177",
-    "lastmod": "2026-12-21"
+    "digest": "c6888492335b2d3cff4fa0df79e07dc8e2537c0618a130c7d079c07a859034a2",
+    "lastmod": "2026-12-22"
   },
   "/compare/cursor-cli-vs-antigravity-cli/": {
-    "digest": "b474002e855ea240c824b41ba843dc32e6061272527b8790589605d4f496ac69",
-    "lastmod": "2026-12-21"
+    "digest": "535f4f35cdb6a50e0b3baee25034973c88fa31a9f1be61baef4566ad2e93dd01",
+    "lastmod": "2026-12-22"
   },
   "/zh/": {
-    "digest": "8eefb865be2a37f435d67f1dc0dc33747114d07075676aa3633cd44b7f74c7c8",
-    "lastmod": "2026-12-21"
+    "digest": "d491e720e80cac818d74cee72f79564f05bdfb1a504ada9caf355d3ec90b40fd",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/": {
-    "digest": "ac0ec739c73e268b3cf9b384f71a075ac104cac8525282f4783ae82185774dad",
-    "lastmod": "2026-12-21"
+    "digest": "1dbad589df3882ffc9c119b2ab441da9805aed3e58ddd205cee00547f1187e6b",
+    "lastmod": "2026-12-22"
   },
   "/zh/methodology/": {
-    "digest": "ea80e1f8b0aea3eb04fecf68ba2c315b341e77198651195ed5983975f2466950",
-    "lastmod": "2026-12-21"
+    "digest": "68c41c37712951762a6b687f9513a83a3e8efa8d188779250bdfc11335338ccf",
+    "lastmod": "2026-12-22"
   },
   "/zh/index/harness-trends-index/": {
-    "digest": "ab8a55b2576d74bc39386273307803a60aae1c5d317dfe1f970d386aead9a793",
-    "lastmod": "2026-12-21"
+    "digest": "64a1816b76b568bf7e5dcd2333718f5896652d18758fbdcda124fad50527ec53",
+    "lastmod": "2026-12-22"
   },
   "/zh/about/": {
     "digest": "bedc9d7a2b50fd2a45e8121cc56afdeeb6eb8c429b635e119342553eda540b37",
     "lastmod": "2026-12-21"
   },
   "/zh/dataset/": {
-    "digest": "6b2044e830c38489b769d6a5c2cc57aac01a9061e9113803d020fdbba84119d3",
-    "lastmod": "2026-12-21"
+    "digest": "bc4fd049e51b8cc26664f0157076e520bbce0f8f8d0b8c28f33f70c4dcafcaba",
+    "lastmod": "2026-12-22"
   },
   "/zh/dataset/archive/": {
     "digest": "2248207d7e25c063ce7ca5881a40e84b164fabac5433bccbfaebfa7b68315b81",
@@ -256,195 +256,195 @@
     "lastmod": "2026-12-21"
   },
   "/zh/rankings/": {
-    "digest": "a8371824ac9a682414f3edbdf11864980016b0c9a101883ae29222aa4cdc75a6",
-    "lastmod": "2026-12-21"
+    "digest": "9d8363c0f73b5942e185fe87883d86212f31cc432d5703a74dcec27d76c4ceac",
+    "lastmod": "2026-12-22"
   },
   "/zh/rankings/npm/": {
-    "digest": "270bd586a1c82c77122d64e54eaa013019ce13858d781e2d1986cdbc1bf5a0fc",
-    "lastmod": "2026-12-21"
+    "digest": "feaf7eb393f363a0b89fd3676db238b15bd1b4594a818c4ebbd789f3a32bef80",
+    "lastmod": "2026-12-22"
   },
   "/zh/rankings/homebrew/": {
-    "digest": "0c4a0ed77eb513cc7542a38be4f8315a49153f4b1671fb8283e7d07fae04d702",
-    "lastmod": "2026-12-21"
+    "digest": "11216da2f6bf0b5bd71b61ce8cf5a26b28484c72c30c4232a6069e60d95a0042",
+    "lastmod": "2026-12-22"
   },
   "/zh/rankings/github/": {
-    "digest": "868ab2c3072f759501e763e021e75d3d88efb9cdcf39c21772d47df4d9afd01c",
-    "lastmod": "2026-12-21"
+    "digest": "680a8eaa42379a4854980dbd6845b6df51738e76e42bd02e3ec9f94d8988748a",
+    "lastmod": "2026-12-22"
   },
   "/zh/rankings/vscode/": {
-    "digest": "e351617b97a1d17c6f423b89df7ed42af291cb81aca5f27857e68df7e4f10b2d",
-    "lastmod": "2026-12-21"
+    "digest": "24c0517845bea6dc751110ce8a11ce50d54a6cc85a22353c0578ab181ee22c29",
+    "lastmod": "2026-12-22"
   },
   "/zh/rankings/pypi/": {
-    "digest": "788a6c7b0e5821d7bcdfd6360e89b8d94027d8807d252efb3640d2ba88fd9703",
-    "lastmod": "2026-12-21"
+    "digest": "86a1705482ad3e5ae9df95b74ed9872f7c77b0450d4dfcf5e16dcdf371d0500a",
+    "lastmod": "2026-12-22"
   },
   "/zh/rankings/momentum/": {
-    "digest": "46a3f432e8e515d9ee1e15e97a33ddeefddcdfa2f4f05640d88ba2742183f050",
-    "lastmod": "2026-12-21"
+    "digest": "3fe20c3cc675be4acacbc2c8fce7d73b8e329e1c84350af3c4e2ef0aedab720b",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/codex/": {
-    "digest": "e06c2b2be170ce1462e56d51202cc88302416e45346546afffe2c361a68523fd",
-    "lastmod": "2026-12-21"
+    "digest": "dcb2b7d4b905e9540e27c6baecc5be970203fdc33219283037e0c699cf7785a9",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/claude-code/": {
-    "digest": "7452d38779f01d8a1f525dd3cc27c1bccb9a08ff10916f235cf07770496c54ef",
-    "lastmod": "2026-12-21"
+    "digest": "9b256fb85be315c64c10adc10c34a6f2299ad16cfc0eaec41a08a7a97d061e8a",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/pi/": {
-    "digest": "6763496753269c9f73791a2d84a59ca17b0124b5f1f7cfd5bf0e115374aff248",
-    "lastmod": "2026-12-21"
+    "digest": "fffd539aa98158cdb85300e0a6eb0f324587e2cc1f26a157559eb4e1d0326023",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/opencode/": {
-    "digest": "631c6eddff2bfd10e473a8efe07c05b5791d32dfe54409b46175484aef5c3952",
-    "lastmod": "2026-12-21"
+    "digest": "09d0ed493d3bc6ff23ff8d1bd30f2360f4ef4d951797862855f5a9acea90c4bb",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/github-copilot/": {
-    "digest": "11d98b26e0c11382acb21a0ebfdf41ea119f5d3cf40598c56f7fb1038924580d",
-    "lastmod": "2026-12-21"
+    "digest": "10f4985d623afc3611290ee644054e959c4b82bc85a010184b1947f2ad9dba86",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/deepseek-harness/": {
-    "digest": "6da42d46f86f23011d13cea9e2aeb222b318fbe325eaf32d039f4f8f7b3d02ac",
-    "lastmod": "2026-12-21"
+    "digest": "bb8950452bb267bdcc9c6b85091cc7ab74ebe07536fc79517b695f4ca555f080",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/gemini-cli/": {
-    "digest": "29c989837fc526c57540f2623fb8ebca67914ceab20e6cd89970d987d0e8d99c",
-    "lastmod": "2026-12-21"
+    "digest": "0dd0fb7e47995f817cd02061f65c0d43d81c29539a9eee2bee6419c5e56e83d7",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/oh-my-pi/": {
-    "digest": "fb922f07526c9cd1564a65b773a3e6b84a24f575c6cd22bff13f9bd82d8f99d8",
-    "lastmod": "2026-12-21"
+    "digest": "9911137634a4f2304054adcba16738c5d6251bbe84635eeeabee765d4057b66c",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/kimi-code/": {
-    "digest": "67fc846efc4116d24f8edb5e89ed5189501ed9b1725268a3f4f2f69649ae2d2a",
-    "lastmod": "2026-12-21"
+    "digest": "e17b41589c02a04a045db1dcb2d4d35fa58750cec0dd1aa0cd9e648db06b528b",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/qwen-code/": {
-    "digest": "85103453890e4f74c738e29b8e0900f2c943cabed045a56b61b2e819bdcd69aa",
-    "lastmod": "2026-12-21"
+    "digest": "42ea1dfce7fc02d3f87e42642a02cadfe5ad7b60a4f0e19164efa039e54d6bf3",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/amp/": {
-    "digest": "7dd29d2c20f11831e19636adff45f2d586d6a377fea13cddffc854d56a1486cf",
-    "lastmod": "2026-12-21"
+    "digest": "03ed1eba56abfb13af9710cebfda4edc9da6b9dfe0d468264083984f3b876067",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/cline/": {
-    "digest": "7d4704484041484b748c81dfc86653b56ce010c0721f2be1f49b2f2ca3d0136a",
-    "lastmod": "2026-12-21"
+    "digest": "eef6c7e95e6d464abb3ddd917fc0dc5506d8a4219dec1329b687d9db7b2eb1f1",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/factory-droid/": {
-    "digest": "d12935577a2e58cf884b257feb70fb7fc039cce89e4207b97b2dcfe2698d964f",
-    "lastmod": "2026-12-21"
+    "digest": "803d93a8dbfbbebc2347cf845bf26e6d770380d8e72b5edeeba434026eef7f32",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/kilo-code/": {
-    "digest": "f93cf570b2cfbaf2001536b796c13aa55dc11a94a087b95c1ca2e8f23467b99e",
-    "lastmod": "2026-12-21"
+    "digest": "925c2dff0e43f950cd678dd1027faeb6ba8451dab3d586aad6b6cea6aedb5218",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/kimi-cli-legacy/": {
-    "digest": "a82f1763c281fb285cf98edf895dca4c533f4f907fcdbbefbbdc523a51167c32",
-    "lastmod": "2026-12-21"
+    "digest": "56ca58f854fe258ae528eeceeade807a1bb115973061eb65a8dab3d26afb136c",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/aider/": {
-    "digest": "b3bc4d663ce2d26250b1238f3c226078b91050df5507ef7213a275870c57f35f",
-    "lastmod": "2026-12-21"
+    "digest": "22d43751a02c6a241f49be090a48d474dcefd5bcbb2dc3e519a6d4d1ca59b256",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/mistral-vibe/": {
-    "digest": "a69216b8e7f02ea2be537fff5ae46afb4c4feed68c4a9ca48d5f351542476ca9",
-    "lastmod": "2026-12-21"
+    "digest": "ed967ff4578cdb342ff1f27d7ac7dbbd149f15376ca58dee69600b4db7725d12",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/openhands-cli/": {
-    "digest": "146c2ce273bc1d79e9bc161513fc50236ca40a926c9e1498cd9f04e5d868b208",
-    "lastmod": "2026-12-21"
+    "digest": "bc7bafbe0ce1765bd881ecbe3a3bb0a70a3252663599cae11b7755361e717e83",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/antigravity-cli/": {
-    "digest": "342b9f746950161193629cb028e68fe0f646037172f7e3bca3c6de0b8eed897d",
-    "lastmod": "2026-12-21"
+    "digest": "6f1a7cfa41f75961c7234691f3d1c716a8ec2c2d5fd2d58d783a28aa6a7a23cf",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/cursor-cli/": {
-    "digest": "8ef7e8759093b1f0db0c97e7b74e84df2f784e26e119ecaf29f6b82b429cfa73",
-    "lastmod": "2026-12-21"
+    "digest": "224299025d64ab984d23d465bbe588a3e8421a9a244e9f55006f833501712e8c",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/kiro-cli/": {
-    "digest": "c1dd13af8699ba0d4d45de7db8198916dccace59d387bd7f11572d4ac75fb398",
-    "lastmod": "2026-12-21"
+    "digest": "8cd4cdb05fa90dd72595d8c823c512852a099ca11377a13f418b97fd1d7a8874",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/grok-build/": {
-    "digest": "a712480dc7e9842c18c2e92b69e6102323631e328ec113aadd2ff0ddc31e57f5",
-    "lastmod": "2026-12-21"
+    "digest": "83928c6aaa3d2e08ef9b0a67e5e60ebf84010979bc158c853bf14a6cbb01ceeb",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/goose-cli/": {
-    "digest": "2fc8460ce6e7deb7414fa45bdd4afc21a85dbf332f0aeb4818f32e7f21b6b8df",
-    "lastmod": "2026-12-21"
+    "digest": "72e1ffc071bf8e45d15a5eaac00b608604f719ca3c3afc4471fd8a3efd42e70f",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/devin-cli/": {
-    "digest": "df63b74d8be244736cb54e74a8af27635b4cc00bb95f114f6baaaf79bfb8373b",
-    "lastmod": "2026-12-21"
+    "digest": "af2f14db3007d8ff0c6d4c4834ea1ecd153dc2afd4151d29913cd5c8106497de",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/muse-code/": {
-    "digest": "7a9cd9ecdbb59ef0315f80907ae526ac05559af5ca22bb7c49774c7ee76931e9",
-    "lastmod": "2026-12-21"
+    "digest": "571178a3d51f564a40202db946e43cd8570365e320392838da3243e8bc8dd3c3",
+    "lastmod": "2026-12-22"
   },
   "/zh/tools/junie/": {
-    "digest": "0798ef2afb8843d63aeebaf57f7be55de092a59b200c842e15201e7aaff664ae",
-    "lastmod": "2026-12-21"
+    "digest": "c3e3c2250c38acd0f372479f14768b8680b8695263a795083bfe6273a35a7b96",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/claude-code-vs-codex/": {
-    "digest": "84591391caf5d6345121ef6f3a6aae41f1054bbf9cf741a1b5b20ce2edc6411d",
-    "lastmod": "2026-12-21"
+    "digest": "a32b201a59a9192f2af13c18457932a5bb74bdb9d34ff14f4f913553a1c4a7be",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/claude-code-vs-gemini-cli/": {
-    "digest": "70215e19a693c32e0b38e17a968fbaab1b117de9eaaaa9581c2a6d55a5b47731",
-    "lastmod": "2026-12-21"
+    "digest": "287fec857e1ff89724451b882e86efb7acdea81f1ea7242d02027dcca07172ce",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/codex-vs-gemini-cli/": {
-    "digest": "05ac7244a7230967cd7a91bcf814347b088f496479b1d850a019ad28963a8e99",
-    "lastmod": "2026-12-21"
+    "digest": "19f95201909d5afc211ad44501c89b903f11f812d92b74535213f34d2144e055",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/claude-code-vs-opencode/": {
-    "digest": "66507392bd6aed553b630985330beb06aee850622babfd0bc1518cdbfd7797c7",
-    "lastmod": "2026-12-21"
+    "digest": "b3ea510dbfe8c100255989742b9e670aee480011aa94bcc74d9f12bb5328e1fa",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/claude-code-vs-cursor-cli/": {
-    "digest": "1cf96433dbba82a0461c4958a799fbc5b927c30385863bff838076ed39599616",
-    "lastmod": "2026-12-21"
+    "digest": "6892c942db1ef0a1c69249d8aeeac8cdafa7dea82f9b8f8feb9e921e5af223dd",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/claude-code-vs-antigravity-cli/": {
-    "digest": "2c702a1d3a49a8c5161170023b3d3cd564fa6ff218004d1d6fbc12f95cacdf74",
-    "lastmod": "2026-12-21"
+    "digest": "1ffe26ec4c491de62a5bb90f6c263c17ae0bb36188d592f1a51c081e7964b66c",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/codex-vs-opencode/": {
-    "digest": "87dafefec55af7a6fb3c2bdeff3c755605e1595cc6866a757e9c23cfa846ccca",
-    "lastmod": "2026-12-21"
+    "digest": "d4b65b24221134292a54363820f08876c953696af3bfc552e10e6ddecc06352f",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/codex-vs-cursor-cli/": {
-    "digest": "a0229c126638da9db4a7460fb503bc9a103fe350e696498cf24769e89c4562d3",
-    "lastmod": "2026-12-21"
+    "digest": "28ae493a93c8c4cda2ffc3dbc058c69e6dc36b26007f0500f7f0cfa5a43be81d",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/codex-vs-antigravity-cli/": {
-    "digest": "b45cc49b8aac4e33f5946e6cb4cca8e8e5e5e143dc4783fbe5765dac1d332ed9",
-    "lastmod": "2026-12-21"
+    "digest": "b4fe44b312f9c9bc5a380cde02fad33cb1f67c64c68a944d9962a65668aad0de",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/gemini-cli-vs-antigravity-cli/": {
-    "digest": "9915c6d7375bb6642847eebb1e78bb54669c8de43bce38be25c421bfd9aa1bce",
-    "lastmod": "2026-12-21"
+    "digest": "234ab79f38e48114f73b9e87a24da73b82828c036455a3f8cf1580700423d4ec",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/claude-code-vs-github-copilot/": {
-    "digest": "dc7232dfdb74d4f363a820fc2ab6cdee7652cea1074133a0d331bf228b449563",
-    "lastmod": "2026-12-21"
+    "digest": "34a71a5cde69d4727261430abbb30501ad09a8c2f3b04a2ef9d46fcd111d064e",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/codex-vs-github-copilot/": {
-    "digest": "1bb8834e2b2eb8f45588f1110794ca1157abe1780fb942695ea397baa8d85fbf",
-    "lastmod": "2026-12-21"
+    "digest": "234ecdcfbffa33bc63092b8066f18a4af9511f87067faee6cc718735ca774f24",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/pi-vs-opencode/": {
-    "digest": "5a65a981bb17adbcfa669da744e1024442d0a25ab0b4e1d074f5c3e26d34552d",
-    "lastmod": "2026-12-21"
+    "digest": "b647b70a610661731a3776b3fc857fd5e3dc6765c4fd4e12afe4251059407a65",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/pi-vs-claude-code/": {
-    "digest": "055f6d799c19d3eea0e41e461125011695b158a3b2d5724f7ff75bf01df021b4",
-    "lastmod": "2026-12-21"
+    "digest": "37dc58b58d32d9d3808fc07d2e88a1f81c33bd9d6172dd685cefc5f2f5087df2",
+    "lastmod": "2026-12-22"
   },
   "/zh/compare/cursor-cli-vs-antigravity-cli/": {
-    "digest": "a9679fb11b9782b7305a2755e87af00ae5245f95dc28aa6f5fde0b842aecfbf9",
-    "lastmod": "2026-12-21"
+    "digest": "34040c82f04ef757f4d270f755c6867906808dc18629b4453457afa171a46a29",
+    "lastmod": "2026-12-22"
   }
 }
