@@ -1,4 +1,5 @@
 "use strict";
+const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { buildReports } = require("./reports");
@@ -10,6 +11,7 @@ const { chromium } = require("playwright-core");
 const {
   originURL,
   publicPaths,
+  readRoute,
   featuredPairs,
   localized,
 } = require("./site/routes");
@@ -67,6 +69,64 @@ async function generate(output) {
       JSON.stringify(quality) +
       ";\n",
   );
+
+  const digest = (value) => createHash("sha256").update(value).digest("hex");
+  function asset(file, content = fs.readFileSync(path.join(output, file))) {
+    const name =
+      "/assets/" + file.replace(".", "." + digest(content).slice(0, 16) + ".");
+    write(name, content);
+    return name;
+  }
+  const bundle = ["metrics", "brief", "routes", "content", "metadata", "app"]
+    .map((name) => fs.readFileSync("site/" + name + ".js", "utf8"))
+    .join("\n;\n");
+  const assets = {
+    "/style.css": asset("style.css"),
+    "/app.js": asset("app.js", bundle),
+    data: asset("data.json", JSON.stringify(data)),
+  };
+
+  // Only the two baseline days require source and coverage checks.
+  const baselines = Object.fromEntries(
+    Object.entries(history).filter(([day]) =>
+      [7, 30].includes((Date.parse(data.date) - Date.parse(day)) / 86400000),
+    ),
+  );
+  const series = {};
+  for (const name of Object.keys(data.products)) {
+    const points = Object.entries(history)
+      .filter(([day, items]) => !baselines[day] && items[name])
+      .map(([day, items]) => {
+        const { rank, score, stale } = items[name];
+        return [day, rank, score, stale];
+      });
+    if (points.length)
+      series[toolSlug(name)] = asset(
+        toolSlug(name) + ".json",
+        JSON.stringify(points),
+      );
+  }
+  const variants = new Map();
+  function pageAssets(route) {
+    const { query } = readRoute(route, "");
+    const channel = query.get("channel");
+    const needsChanges = !channel || ["overall", "momentum"].includes(channel);
+    const charts = query.has("compare") || query.has("tool");
+    const kind = charts ? "charts" : needsChanges ? "changes" : "channels";
+    if (!variants.has(kind)) {
+      const source =
+        [
+          "const indexHistory=" + JSON.stringify(needsChanges ? baselines : {}),
+          "const historyFiles=" + JSON.stringify(charts ? series : {}),
+          "const dataQuality=" + JSON.stringify(quality),
+        ].join(";\n") + ";\n";
+      variants.set(kind, {
+        ...assets,
+        "/history.js": asset("history.js", source),
+      });
+    }
+    return variants.get(kind);
+  }
 
   function exportFiles(catalog) {
     const ranked = indexRows.map(
@@ -158,7 +218,7 @@ async function generate(output) {
   }
 
   // Runs inside the same browser context as the interactive dashboard.
-  function serializePage() {
+  function serializePage(assets) {
     const title = document.title;
     const heading = $('meta[property="og:image:alt"]').content;
     const description = $('meta[name="description"]').content;
@@ -221,6 +281,22 @@ async function generate(output) {
     const anchors = Array.from(document.querySelectorAll("a[href]"), (a) =>
       a.getAttribute("href"),
     );
+    document.querySelector('link[rel="stylesheet"]').href =
+      assets["/style.css"];
+    const interactive =
+      path === "/" ||
+      path.startsWith("/rankings/") ||
+      path.startsWith("/compare/") ||
+      path.startsWith("/tools/");
+    for (const script of document.querySelectorAll("script[src]")) {
+      const source = script.getAttribute("src");
+      if (!interactive || !assets[source]) script.remove();
+      else {
+        script.src = assets[source];
+        if (source === "/app.js") script.dataset.source = assets.data;
+      }
+    }
+    document.getElementById("report-data")?.remove();
     const html = "<!doctype html>\n" + document.documentElement.outerHTML;
     return { title, heading, description, anchors, html, revisionText, zh };
   }
@@ -275,6 +351,36 @@ async function generate(output) {
     return page.locator("canvas").screenshot({ type: "png" });
   }
 
+  const cacheDir = ".share-cards";
+  fs.mkdirSync(cacheDir, { recursive: true });
+  let reused = 0;
+  async function cachedCard(card, info, pathname) {
+    const file = path.join(cacheDir, digest(pathname));
+    const key = digest(
+      JSON.stringify([
+        process.platform,
+        process.arch,
+        shareCard.toString(),
+        info,
+      ]),
+    );
+    if (fs.existsSync(file)) {
+      const cached = fs.readFileSync(file);
+      const png = cached.subarray(128);
+      if (cached.subarray(0, 128).toString() === key + digest(png)) {
+        reused++;
+        return png;
+      }
+    }
+    const png = await shareCard(card, info);
+    const temp = file + "." + process.pid;
+    fs.writeFileSync(
+      temp,
+      Buffer.concat([Buffer.from(key + digest(png)), png]),
+    );
+    fs.renameSync(temp, file);
+    return png;
+  }
   const pages = [];
   const titles = new Set();
   const descriptions = new Set();
@@ -343,8 +449,10 @@ async function generate(output) {
           writeDatasets(files);
         }
         const imagePath = pathname + "share.png";
-        const { html, anchors, revisionText, ...info } =
-          await page.evaluate(serializePage);
+        const { html, anchors, revisionText, ...info } = await page.evaluate(
+          serializePage,
+          pageAssets(route),
+        );
         const revision = pageRevision(revisionText, previous[pathname], today);
         revisions[pathname] = revision;
         info.day = revision.lastmod;
@@ -364,13 +472,14 @@ async function generate(output) {
           if (target.origin === originURL) links.add(target.pathname);
         }
         write(pathname + "index.html", html);
-        write(imagePath, await shareCard(card, info));
+        write(imagePath, await cachedCard(card, info, pathname));
         pages.push({ pathname, title: info.title });
       }
     }
   } finally {
     await browser.close();
   }
+  console.log("Reused", reused, "of", pages.length, "share cards");
   checkLinks(graph, output);
   write(
     "robots.txt",

@@ -76,38 +76,45 @@ function plot(list) {
       (svg += `<polyline stroke="${colors[j]}" stroke-width="2.3" stroke-linejoin="round" fill="none" points="${a.map((v, i) => x(i) + "," + y(v)).join(" ")}"/><circle cx="${x(days - 1)}" cy="${y(a.at(-1))}" r="4" fill="${colors[j]}"/>`),
   );
   box.innerHTML = `<svg width="100%" viewBox="0 0 ${w} ${h + 24}" role="img" aria-label="${t("Daily downloads", "每日下载量")}">${svg}<path id="guide" stroke="#7d9089" stroke-dasharray="3 3"/></svg><aside hidden></aside>`;
-  const tip = $("aside");
-  box.onpointermove = (e) => {
-    const i = Math.max(
-      0,
-      Math.min(
-        days - 1,
-        Math.round(
-          ((e.clientX - box.getBoundingClientRect().left - 8) / (w - 64)) *
-            (days - 1),
-        ),
-      ),
-    );
-    $("#guide").setAttribute("d", `M${x(i)} 12V${h - 8}`);
+  const tip = box.querySelector("aside");
+  box.tabIndex = 0;
+  box.setAttribute("role", "slider");
+  box.setAttribute("aria-label", t("Daily downloads", "每日下载量"));
+  box.setAttribute("aria-valuemin", 0);
+  box.setAttribute("aria-valuemax", days - 1);
+  let index = days - 1;
+  box.onpointermove = box.onpointerdown = (e) => {
+    const fraction =
+      (e.clientX - box.getBoundingClientRect().left - 8) / (w - 64);
+    show(Math.round(fraction * (days - 1)));
+  };
+  function show(position) {
+    index = Math.max(0, Math.min(days - 1, position));
+    $("#guide").setAttribute("d", `M${x(index)} 12V${h - 8}`);
     tip.hidden = false;
     tip.innerHTML =
-      date(days - 1 - i) +
+      date(days - 1 - index) +
       list
-        .map((r, j) => `<div>${r.name} <b>${num(series[j][i])}</b></div>`)
+        .map((r, j) => `<div>${r.name} <b>${num(series[j][index])}</b></div>`)
         .join("");
+    box.setAttribute("aria-valuenow", index);
+    box.setAttribute("aria-valuetext", tip.innerText);
     tip.style.left =
       Math.max(
         0,
         Math.min(
           w - tip.offsetWidth,
-          x(i) + (x(i) > w / 2 ? -tip.offsetWidth - 8 : 8),
+          x(index) + (x(index) > w / 2 ? -tip.offsetWidth - 8 : 8),
         ),
       ) + "px";
-  };
-  box.onpointerleave = () => {
+  }
+  function hide() {
     tip.hidden = true;
     $("#guide").removeAttribute("d");
-  };
+  }
+  chartKeys(box, () => index, days - 1, show, hide);
+  show(index);
+  if (document.activeElement !== box) hide();
 }
 function findTool(id) {
   if (id) return rows.find((r) => r.slug === id || commands[r.slug] === id);
@@ -166,6 +173,30 @@ function indexDetail(entry) {
   </section>`;
 }
 
+const pendingHistory = new Map();
+function loadSeries(tool) {
+  if (!pendingHistory.has(tool.slug)) {
+    const request = fetch(historyFiles[tool.slug], {
+      signal: AbortSignal.timeout(12000),
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("History HTTP " + response.status);
+        return response.json();
+      })
+      .then((points) => {
+        for (const [day, rank, score, stale] of points) {
+          snapshots[day] ??= {};
+          snapshots[day][tool.name] = { rank, score, stale };
+        }
+      })
+      .catch((error) => {
+        pendingHistory.delete(tool.slug);
+        throw error;
+      });
+    pendingHistory.set(tool.slug, request);
+  }
+  return pendingHistory.get(tool.slug);
+}
 function indexSeries(entry) {
   const observations = Object.entries(snapshots)
     .filter(([day, items]) => day < data.date && items[entry.tool.name])
@@ -176,6 +207,27 @@ function indexSeries(entry) {
 }
 
 function rankHistory(entry, name = "") {
+  const { tool } = entry;
+  const chart = historyChart(entry, name);
+  if (typeof historyFiles === "undefined" || !historyFiles[tool.slug])
+    return chart;
+  const id = "history-" + tool.slug;
+  loadSeries(tool)
+    .then(() => {
+      const target = document.getElementById(id);
+      if (target) target.innerHTML = historyChart(entry, name);
+    })
+    .catch(() => {
+      document
+        .getElementById(id)
+        ?.insertAdjacentHTML(
+          "beforeend",
+          `<p role="alert">${t("Rank history is incomplete.", "排名历史数据不完整。")}</p>`,
+        );
+    });
+  return `<div id="${id}">${chart}</div>`;
+}
+function historyChart(entry, name) {
   const observations = indexSeries(entry);
   if (observations.length < 2) return "";
   const first = observations[0][0];
@@ -238,15 +290,23 @@ function indexBrief(labels) {
     <details><summary>${t("Harness Trends Index · Top 10", "Harness Trends Index · 前十名")}</summary><div class="top-index">${top.join("")}</div></details>`;
 }
 
-function indexMethod() {
-  return `<h2>Harness Trends Index · v1</h2>
-    <p>${t("HTI measures relative visibility across the tracked tools. For each channel, sort counts from highest to lowest. Tied counts share a displayed rank (1, 1, 3). With N tools and average tied rank R, the percentile is 100 × (N − R) / (N − 1). A single observation scores 50.", "HTI 衡量工具在跟踪样本中的相对表现。每个渠道按数值降序排列，样本数为 N，并列时展示相同名次（1、1、3），计算得分取平均名次 R。百分位得分为 100 × (N − R) / (N − 1)。仅有一个样本时计 50 分。")}</p>
-    <p>${t("Distribution uses the highest percentile across npm (30 days), Homebrew (30 days) and PyPI (last month). Community uses GitHub stars. Ecosystem uses VS Code installs. HTI = 0.60 × distribution + 0.20 × community + 0.20 × ecosystem. Changing the npm view leaves this window fixed.", "分发取 npm 近 30 天、Homebrew 近 30 天、PyPI 月下载量三项百分位中的最高值。社区采用 GitHub 星标，生态采用 VS Code 安装量。HTI = 0.60 × 分发 + 0.20 × 社区 + 0.20 × 生态。切换 npm 周期时，指数仍用固定窗口。")}</p>
-    <p>${t("Coverage counts observed dimensions out of three. Missing dimensions show a dash and contribute 50 before weighting. Small samples and more distribution channels can favor a tool. A warning marks retained counters. Equal scores at six decimals share a rank. Displayed scores round to one decimal.", "覆盖度统计三个维度中有数据的个数。缺失维度显示横线，按 50 分加权。样本较小或分发渠道较多可能使工具得分偏高。警告标记沿用的旧数据。得分保留六位小数后相同则并列，页面展示一位小数。")}</p>
-    <p>${t("Coverage is limited at one observed dimension, partial at two and full at three. Filters keep global ranks. Tool pages and ranking exports show how scores and ranks change when all missing dimensions receive 0 or 100 instead of 50. These scenarios measure sensitivity to the assumption.", "覆盖 1 个维度为有限，2 个为部分，3 个为完整。筛选后保留全局名次。工具页和排名导出展示所有缺失维度统一取 0 或 100 时的得分与名次，用来衡量结果对赋值假设的敏感程度。")}</p>
-    <p>${t("We recalculate up to 90 days of history using the last snapshot per UTC date and that day’s catalog. Rank change is earlier rank minus current rank. Momentum ranks the seven-day HTI point change. We skip changes if either snapshot is missing, uses stale counters or uses different channels or source identifiers. Catalog changes can move ranks.", "使用每个 UTC 日期最后一份快照及当天目录，重算最多 90 天的历史。名次变化为此前名次减去当前名次，增长势头按 7 天 HTI 分差排名。缺少快照、任一端含旧数据或工具的跟踪渠道或来源标识发生变化时，跳过该时段的计算。样本调整也会影响排名。")}</p>`;
+function setupPicker() {
+  const search = $("#picker-search");
+  const buttons = document.querySelectorAll("[data-pick]");
+  search.oninput = () => {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    buttons.forEach((button, i) => {
+      button.hidden = !matchesTool(rows[i], query);
+      if (!button.hidden) count++;
+    });
+    $("#picker-results").textContent = t(
+      `${count} matches`,
+      `匹配 ${count} 个工具`,
+    );
+  };
+  search.oninput();
 }
-
 function comparison(labels, path) {
   const choices = rows.map((tool) => {
     const picked = selected.includes(tool);
@@ -274,7 +334,8 @@ function comparison(labels, path) {
   const featured = featuredPairs.some((pair) => pairPath(pair) === path);
   const picker = `<details class="picker" ${featured ? "" : "open"}><summary>${t("Change selection", "调整对比工具")} · ${selected.length}/6</summary>
     <p>${t(`Select up to 6 of ${rows.length} tools. The time range applies only to npm downloads.`, `从 ${rows.length} 个工具中最多选择 6 个。时间范围仅适用于 npm 下载量。`)}</p>
-    <section class="choices">${choices.join("")}</section></details>`;
+    <input type="search" id="picker-search" aria-controls="picker-choices" aria-label="${t("Search tools", "搜索工具")}" placeholder="${t("Name or command", "名称或命令")}"><small id="picker-results" role="status"></small>
+    <section id="picker-choices" class="choices">${choices.join("")}</section></details>`;
   if (!selected.length) return picker;
   return (
     picker +
@@ -438,7 +499,7 @@ function renderContent(path, q) {
     return;
   }
   if (view === "method") {
-    main.innerHTML += `<article>${indexMethod()}<h2>${t("What counts as a download?", "下载量代表什么？")}</h2><p>${t("The market brief covers 30 days. The chart shows rolling seven-day shares over 90 days, grouping packages outside the top four by 30-day downloads. Rankings use their own selected period. Share Δ measures the change in percentage points. Each mini chart uses its own scale. We sum daily downloads of each listed npm package. Automated builds, updates and repeat installs all contribute. Direct binaries and platform-specific packages are excluded. Sample share divides one package’s total by downloads of all tracked npm packages, even when comparing a subset. It cannot measure active users or market share.", "简报覆盖近 30 天。面积图展示近 90 天的 7 天滚动份额，近 30 天排名前四之外的包合并为其他。排行榜可独立切换周期，份额变化以百分点计，迷你趋势图各自使用独立刻度。汇总所列 npm 主包每日下载量，包括自动构建、更新和重复下载，不含直接下载的二进制文件及平台子包。样本占比分母始终为全部样本主包同期下载总量。无法据此推算活跃用户或真实市场份额。")}</p><p>${t("Change compares the preceding equal period. A dash means no baseline or zero denominator. Daily series use the latest complete npm window. Early zeros may predate a package launch. Registry reporting anomalies can distort trends.", "环比采用前一等长周期。缺少基期或分母为零时显示横线。使用 npm 最近完整窗口，早期零值可能早于包发布。注册表统计异常可能影响趋势。")}</p><h2>${t("Five separate channels", "五个独立渠道")}</h2><p>${t("GitHub stars and Marketplace installs are cumulative counters. Some extensions serve a broader product family. Homebrew counts rolling 30-day installs. Antigravity CLI (agy) uses the antigravity-cli cask. It excludes the IDE, desktop app and direct installers. Compare shows each tool’s tracked channels. Only tools with npm data appear in npm charts and rankings. PyPI uses the PyPI Stats last-month figure. Kimi Code and the legacy Python CLI are tracked separately. We never add these channels together.", "GitHub 星标和扩展市场安装数为累计值，部分扩展覆盖整个产品系列。Homebrew 取近 30 天安装量。Antigravity CLI（agy）仅统计 antigravity-cli，不含 IDE、桌面应用或官网脚本安装。对比页展示各工具已跟踪的渠道。npm 图表和排名仅包含有 npm 数据的工具。PyPI 取 PyPI Stats 上月窗口。Kimi Code 与旧 Python CLI 分列，各渠道独立统计。")}</p><p>${t("Updated daily at 10:21 UTC. An incomplete npm batch blocks publication. Other missing counters can reuse the last observation for up to seven days before a refresh fails. Choose a tool to inspect sources.", "每日 UTC 10:21 计划采集。npm 样本不完整则保留上一版。其他渠道失败时标记旧数据及日期，最多沿用 7 天，超期则保留上一版。点击工具名可查原始来源。")}</p><a href="https://github.com/flyresearch/harness-trends/commits/main/site/data.json">${t("Snapshot history", "历史快照")} ↗</a><h2>${t("Product identification", "产品标识")}</h2><p>${t("Harness Trends is independent. Icons identify the tools or their publishers. All marks belong to their respective owners. No endorsement is implied.", "Harness Trends 独立运营。图标用于识别工具或其发布方，商标归各自权利人所有，不代表官方背书。")} <a href="https://github.com/flyresearch/harness-trends/blob/main/ICONS.md">${t("Sources and notices", "图标来源与声明")} ↗</a></p></article>`;
+    main.innerHTML += methodology();
     return;
   }
   const entry = indexRows.find((r) => r.tool === person);
@@ -491,6 +552,7 @@ function renderContent(path, q) {
   }
   if (person) main.innerHTML += channelAnswers(entry);
   main.innerHTML += pairLinks(person);
+  if (comparing) setupPicker();
   plot(list);
   window.onresize = () => plot(list);
 }
@@ -515,6 +577,9 @@ function handleClick(e) {
   }
   if (b.dataset.days) days = Number(b.dataset.days);
   const q = new URLSearchParams(location.search);
+  const search = $("#picker-search")?.value;
+  const open = $(".picker")?.open;
+  let destination = location.pathname;
   if (b.dataset.pick) {
     selectionWarning = "";
     const r = rows.find((r) => r.slug === b.dataset.pick);
@@ -526,21 +591,37 @@ function handleClick(e) {
     const path = comparisonPath(slugs);
     if (path === "/compare/") q.set("compare", slugs.join(","));
     else q.delete("compare");
-    if (readRoute(location.pathname, location.search).path !== path) {
-      location.assign(url(path) + (q.size ? "?" + q : ""));
-      return;
-    }
+    destination = url(path);
+    if (days === 30) q.delete("days");
   }
   if (main.classList.contains("homePage")) {
     q.set("channel", metric);
     q.set("view", "brief");
   }
-  q.set("days", days);
-  history.replaceState(null, "", "?" + q + location.hash);
+  if (!b.dataset.pick) q.set("days", days);
+  history.replaceState(
+    null,
+    "",
+    destination + (q.size ? "?" + q : "") + location.hash,
+  );
   render();
+  if (open) {
+    $(".picker").open = true;
+    $("#picker-search").value = search;
+    $("#picker-search").oninput();
+  }
+  if (b.dataset.pick) {
+    const button = $(`[data-pick="${b.dataset.pick}"]`);
+    (button.disabled ? $("#picker-search") : button).focus({
+      preventScroll: true,
+    });
+  } else if (b.dataset.days)
+    $(`[data-days="${days}"]`)?.focus({ preventScroll: true });
 }
 let snapshot = main.cloneNode(true);
-fetch("/data.json", { signal: AbortSignal.timeout(12000) })
+fetch(document.currentScript?.dataset.source || "/data.json", {
+  signal: AbortSignal.timeout(12000),
+})
   .then((r) => {
     if (!r.ok) throw new Error("Data HTTP " + r.status);
     return r.json();
@@ -615,20 +696,22 @@ fetch("/data.json", { signal: AbortSignal.timeout(12000) })
       }
     }
     if (!requested) selected = rows.slice(0, 3);
-    csv = ["tool,channel,date,value,stale"];
-    for (const r of rows)
-      for (const k of ["npm", "gh", "vs", "py", "brew"]) {
-        const v = r[k];
-        if (!v) continue;
-        if (k === "npm")
-          v.value.forEach((n, i) =>
-            csv.push([r.name, k, date(364 - i), n, false]),
-          );
-        else csv.push([r.name, k, v.asof, v.value, !!v.error]);
-      }
-    $("#csv").href = URL.createObjectURL(
-      new Blob([csv.join("\r\n")], { type: "text/csv" }),
-    );
+    if (!$("#csv").href) {
+      csv = ["tool,channel,date,value,stale"];
+      for (const r of rows)
+        for (const k of ["npm", "gh", "vs", "py", "brew"]) {
+          const v = r[k];
+          if (!v) continue;
+          if (k === "npm")
+            v.value.forEach((n, i) =>
+              csv.push([r.name, k, date(364 - i), n, false]),
+            );
+          else csv.push([r.name, k, v.asof, v.value, !!v.error]);
+        }
+      $("#csv").href = URL.createObjectURL(
+        new Blob([csv.join("\r\n")], { type: "text/csv" }),
+      );
+    }
     render();
     document.onclick = handleClick;
     snapshot = null;

@@ -70,23 +70,28 @@ function mountArea(ranked) {
           89,
       ),
     );
+  chartKeys(box, () => index, 89, show, hide);
+  show(89);
+  hide();
+}
+function chartKeys(box, current, last, show, hide) {
   box.onpointerleave = box.onblur = hide;
-  box.onfocus = () => show(index);
+  box.onfocus = () => show(current());
   box.onkeydown = (e) => {
     if (e.key === "Escape") return hide();
     const target = {
-      ArrowRight: index + 1,
-      ArrowLeft: index - 1,
+      ArrowRight: current() + 1,
+      ArrowLeft: current() - 1,
       Home: 0,
-      End: 89,
+      ArrowUp: current() + 1,
+      ArrowDown: current() - 1,
+      End: last,
     }[e.key];
     if (target !== undefined) {
       e.preventDefault();
       show(target);
     }
   };
-  show(89);
-  hide();
 }
 function brief(ranked) {
   const [leader, second, third] = ranked;

@@ -999,3 +999,36 @@ main:not(.homePage) .answer p {
   color: var(--accent);
   font-size: 14px;
 }
+
+#picker-results {
+  margin-inline-start: 12px;
+}
+#picker-search {
+  max-width: 100%;
+  margin-bottom: 12px;
+}
+[role="slider"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .table :is(.agent, th[scope="row"]),
+  .table table:has(th[scope="row"]) thead th:first-child,
+  .comparePage .table:not(.comparison) tr > :nth-child(2) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--bg);
+    box-shadow: 1px 0 var(--border);
+  }
+  .table .tool {
+    width: max-content;
+    max-width: 40vw;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    gap: 6px;
+  }
+  .table tr.focus td.agent {
+    background-color: #fae7d3;
+  }
+}

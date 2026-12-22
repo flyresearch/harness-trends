@@ -1,0 +1,37 @@
+name: Monitor production
+on:
+  schedule:
+    - cron: '37 3,15,21 * * *'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      homepage:
+        type: string
+      revision:
+        type: string
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+      - run: npm ci --ignore-scripts
+      - name: Verify published pages, assets, metadata and interactions
+        env:
+          CHECK_LIVE: '1'
+          EXPECTED_HOME: ${{ inputs.homepage }}
+        run: |
+          for attempt in 1 2 3; do
+            if node check_site.js && node check_pages.js; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep 30
+            fi
+          done
+          echo "::error::Production verification failed after three attempts"
+          exit 1

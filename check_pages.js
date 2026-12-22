@@ -16,8 +16,10 @@ async function check(browser) {
       });
     });
   async function ready() {
-    await page.waitForFunction(() =>
-      document.querySelector("#csv").href.startsWith("blob:"),
+    await page.waitForFunction(
+      () =>
+        !document.querySelector("script[src]") ||
+        (typeof snapshot !== "undefined" && snapshot === null),
     );
   }
   async function visit(path) {
@@ -61,7 +63,52 @@ async function check(browser) {
   );
   await page.click("[data-pick=codex]");
   assert.equal((await entity()).mainEntity.numberOfItems, 3);
+  await page.fill("#picker-search", "AGY");
+  assert.equal(await page.locator("[data-pick]:visible").count(), 1);
+  await page.click("[data-pick=antigravity-cli]");
+  assert.equal(await page.inputValue("#picker-search"), "AGY");
+  assert(await page.locator("[data-pick=antigravity-cli]:focus").count());
+  await page.fill("#picker-search", "");
+  for (let i = 0; i < 4; i++)
+    await page.locator("[data-pick][aria-pressed=false]").first().click();
+  assert.equal(await page.locator("[data-pick]:enabled").count(), 6);
+  await page.fill("#picker-search", "unknown-command");
+  assert.equal(await page.locator("[data-pick]:visible").count(), 0);
+  await page.fill("#picker-search", "");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const chart = page.locator("#chart");
+  await chart.press("Home");
+  assert.equal(await chart.getAttribute("aria-valuenow"), "0");
+  await chart.press("ArrowRight");
+  assert.equal(await chart.getAttribute("aria-valuenow"), "1");
+  await chart.press("End");
+  assert.equal(await chart.getAttribute("aria-valuenow"), "29");
+  await chart.press("Escape");
+  assert(await chart.locator("aside").isHidden());
+  async function checkSticky(selector) {
+    assert(
+      await page
+        .locator(selector)
+        .first()
+        .evaluate((cell) => {
+          const table = cell.closest(".table");
+          table.scrollLeft = table.scrollWidth;
+          return (
+            table.scrollLeft > 0 &&
+            Math.abs(
+              cell.getBoundingClientRect().left -
+                table.getBoundingClientRect().left,
+            ) < 2
+          );
+        }),
+      selector,
+    );
+  }
+  await checkSticky(".comparison tbody th");
+  await visit("/rankings/");
+  await checkSticky("td.agent");
   await visit("/rankings/npm/");
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.click('[data-days="7"]');
   const description = (await entity()).description;
   assert.match(description, /7 days/);
@@ -167,7 +214,7 @@ async function check(browser) {
     let release;
     const gate = new Promise((resolve) => (release = resolve));
     await page.route(
-      "**/data.json",
+      /\/data(?:\.[a-f0-9]+)?\.json$/,
       async (route) => {
         await gate;
         await route.abort();
