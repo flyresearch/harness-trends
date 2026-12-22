@@ -168,6 +168,7 @@ function indexDetail(entry) {
     <details class="sensitivity"><summary>${t("How missing data affects rank", "缺失数据如何影响排名")}</summary>
     <p>${t("Each column uses the same fill value for every missing dimension across all tools. Other tools can move past a fully covered tool. HTI v1 uses 50.", "每一列对所有工具的缺失维度统一赋值。即使某工具覆盖完整，其他工具的分数变化也可能影响其排名。HTI v1 采用 50 分。")}</p>
     <div class="dimensions">${[entry.zero, entry, entry.hundred].map(({ score, rank }, i) => `<div><small>${t("Fill", "赋值")} ${i * 50}</small><b>${indexScore(score)}</b><small>#${rank} / ${indexRows.length}</small></div>`).join("")}</div></details>
+    <p><a href="${url("/history/")}#history-${entry.tool.slug}">${t("Historical rankings and channel contributions", "历史排名与渠道贡献")} ↗</a></p>
     ${changes.map(([n, key]) => `<p>${n}${t("D rank change", "天名次变化")} ${rankChange(entry, key)}</p>`).join("")}
     <p class="caption">${t("Weights are 60% / 20% / 20%. Missing dimensions score 50.", "权重依次为 60% / 20% / 20%，缺失维度计 50 分。")} <a href="${url("/methodology/")}">${t("Methodology", "统计方法")} ↗</a></p>
   </section>`;
@@ -370,6 +371,7 @@ function renderContent(path, q) {
   else if (q.has("compare")) view = "compare";
   else if (q.has("method")) view = "method";
   else if (Object.values(rankingPaths).includes(path)) view = "rankings";
+  else if (path === "/history/") view = "timeline";
   else if (path === htiPath) view = "hti";
   else if (path === "/dataset/") view = "dataset";
   else if (path === "/about/") view = "about";
@@ -387,6 +389,7 @@ function renderContent(path, q) {
       selected.length === 2 || (path !== "/compare/" && comparing)
         ? selected.map(displayName).join(t(" vs ", " 对比 "))
         : t("Compare agents", "工具对比"),
+    timeline: t("Historical HTI rankings", "HTI 历史排行榜"),
     reports: view === "reports" ? reportHeading() : "",
     method: t("Methodology", "统计方法"),
     archive: t("Dataset archive", "数据归档") + (month ? " · " + month : ""),
@@ -429,7 +432,13 @@ function renderContent(path, q) {
     )
     .join("");
   main.className = "wrap " + view + "Page";
-  const evergreen = ["method", "about", "archive", "reports"].includes(view);
+  const evergreen = [
+    "method",
+    "about",
+    "archive",
+    "reports",
+    "timeline",
+  ].includes(view);
   main.innerHTML =
     view === "home"
       ? ""
@@ -461,6 +470,10 @@ function renderContent(path, q) {
       main.innerHTML += `<p role="alert" class="down">${t("⚠ Some sources could not be refreshed. Affected counters show their last observation date.", "⚠ 部分来源更新失败，受影响的指标保留上次成功采集值并标注日期。")}</p>`;
     }
   }
+  if (view === "timeline") {
+    mountTimeline();
+    return;
+  }
   if (view === "reports") {
     main.innerHTML += reportContent();
     return;
@@ -470,15 +483,18 @@ function renderContent(path, q) {
     return;
   }
   if (view === "home" || view === "rankings") {
+    const historyLink = `<a href="${url("/history/")}">${t("Historical rankings", "历史排行榜")}</a>`;
     const monthly = rankings(rows, 30);
     if (view === "home") main.innerHTML += brief(monthly) + indexBrief(labels);
-    else main.innerHTML += rankingAnswer();
+    else
+      main.innerHTML +=
+        rankingAnswer() + `<div class="channel-links">${historyLink} ↗</div>`;
     main.innerHTML += '<section id="rankings"></section>';
     if (view === "home") mountArea(monthly);
     leaderboard(labels);
     main.insertAdjacentHTML(
       "beforeend",
-      `<div class="channel-links"><a href="${url("/reports/")}">${t("Weekly and monthly reports", "周报与月报")} ↗</a>${Object.entries(
+      `<div class="channel-links">${view === "home" ? historyLink : ""}<a href="${url("/reports/")}">${t("Weekly and monthly reports", "周报与月报")} ↗</a>${Object.entries(
         {
           overall: "HTI",
           ...labels,
@@ -558,7 +574,7 @@ function renderContent(path, q) {
 }
 function handleClick(e) {
   let b = e.target.closest("button");
-  if (!b || b.dataset.sort || b.id === "export") return;
+  if (!b || b.form || b.dataset.sort || b.id === "export") return;
   if (b.dataset.jump) {
     metric = "npm";
     days = 30;
@@ -626,7 +642,7 @@ fetch(document.currentScript?.dataset.source || "/data.json", {
     if (!r.ok) throw new Error("Data HTTP " + r.status);
     return r.json();
   })
-  .then((d) => {
+  .then(async (d) => {
     data = d;
     rows = Object.entries(data.products).map(([name, v]) => ({
       name,
@@ -695,6 +711,7 @@ fetch(document.currentScript?.dataset.source || "/data.json", {
         return;
       }
     }
+    if (path === "/history/") await loadTimeline(q);
     if (!requested) selected = rows.slice(0, 3);
     if (!$("#csv").href) {
       csv = ["tool,channel,date,value,stale"];

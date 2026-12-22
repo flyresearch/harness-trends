@@ -44,6 +44,7 @@ function publicPaths(slugs, dates = [], reports = ["/reports/"]) {
   return [
     "/",
     "/compare/",
+    "/history/",
     ...reports,
     "/methodology/",
     htiPath,

@@ -46,6 +46,9 @@ function inspect(html) {
       .sort(),
     entity: graph[0].url,
     heading: all("main h1").length,
+    historical: all(".timelinePage tbody .tool")
+      .map((link) => link.getAttribute("href").split("/").at(-2))
+      .sort(),
     picker: all("[data-pick]")
       .map((button) => button.dataset.pick)
       .sort(),
@@ -130,8 +133,9 @@ async function check(page) {
     if (route.startsWith("/compare/")) assert.deepEqual(result.picker, slugs);
     if (route === "/" || route.startsWith("/rankings/"))
       assert.deepEqual(result.directory, slugs);
+    if (route === "/history/") assert.deepEqual(result.historical, slugs);
     const interactive =
-      route === "/" || /^\/(tools|compare|rankings)\//.test(route);
+      route === "/" || /^\/(tools|compare|rankings|history)\//.test(route);
     assert.equal(result.scripts.length > 0, interactive);
     assets.add(result.style);
     if (interactive) {

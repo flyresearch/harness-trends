@@ -175,6 +175,24 @@ async function check(browser) {
   );
   await visit("/zh/dataset/");
   await page.waitForSelector("#quality");
+  await visit("/history/");
+  const historyDate = await page.inputValue('select[name="to"]');
+  const itemList = (await entity()).mainEntity;
+  assert.equal(itemList.numberOfItems, await page.locator("tbody tr").count());
+  await page.selectOption('select[name="from"]', "");
+  await page.click(".date-range button");
+  await page.waitForURL("**/history/?from=&to=" + historyDate);
+  await ready();
+  assert.equal((await entity()).temporalCoverage, historyDate);
+  await page.click("#lang");
+  await page.waitForURL("**/zh/history/?from=&to=" + historyDate);
+  await ready();
+  assert.equal(
+    (await entity()).mainEntity.numberOfItems,
+    itemList.numberOfItems,
+  );
+  await visit("/zh/history/?from=unknown");
+  await page.waitForSelector(".timelinePage [role=alert]");
   await visit("/reports/");
   assert.equal((await entity())["@type"], "CollectionPage");
   assert.equal(await page.locator(".reportsPage table").count(), 2);

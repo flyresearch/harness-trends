@@ -87,7 +87,7 @@ function updateMetadata(path, custom, periodChanged) {
   const filtered =
     $("#rankings") &&
     ($("#rankings input").value || Number($("#coverage")?.value) > 0);
-  if (custom || filtered)
+  if (custom || filtered || (path === "/history/" && location.search))
     tag("meta", { name: "robots", content: "noindex,follow" });
   tag("link", { rel: "canonical", href: canonical });
   for (const lang of ["en", "zh-Hans", "x-default"])
@@ -150,13 +150,18 @@ function updateMetadata(path, custom, periodChanged) {
       encodingFormat: file.endsWith(".csv") ? "text/csv" : "application/json",
     }));
   }
-  const tools = path.startsWith("/rankings/")
-    ? Array.from(document.querySelectorAll("#rankings tbody .tool"))
-    : (path.startsWith("/compare/") && selected.length) || path === htiPath
-      ? Array.from(
-          document.querySelector(".comparison").querySelectorAll("tbody .tool"),
-        )
-      : [];
+  const tools =
+    path === "/history/"
+      ? Array.from(main.querySelectorAll("tbody th .tool,tbody th .retired"))
+      : path.startsWith("/rankings/")
+        ? Array.from(document.querySelectorAll("#rankings tbody .tool"))
+        : (path.startsWith("/compare/") && selected.length) || path === htiPath
+          ? Array.from(
+              document
+                .querySelector(".comparison")
+                .querySelectorAll("tbody .tool"),
+            )
+          : [];
   if (tools.length)
     entity.mainEntity = {
       "@type": "ItemList",
@@ -168,6 +173,14 @@ function updateMetadata(path, custom, periodChanged) {
         url: a.href,
       })),
     };
+  if (path === "/history/") {
+    entity.temporalCoverage = timeline.from
+      ? timeline.from + "/" + timeline.to
+      : timeline.to;
+    entity.citation = [timeline.from, timeline.to]
+      .filter(Boolean)
+      .map((day) => originURL + "/dataset/" + day + ".json");
+  }
   if (path.startsWith("/reports/")) {
     entity["@type"] = path === "/reports/" ? "CollectionPage" : "Report";
     if (path !== "/reports/") {

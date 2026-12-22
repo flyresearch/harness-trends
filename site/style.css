@@ -1032,3 +1032,28 @@ main:not(.homePage) .answer p {
     background-color: #fae7d3;
   }
 }
+
+.date-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 24px 0;
+}
+.date-range label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.timelinePage tr:target th,
+.timelinePage tr:target td {
+  background: #fae7d3;
+}
+.timelinePage details {
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+}
+.timelinePage details p {
+  margin: 8px 0;
+}

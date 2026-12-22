@@ -294,3 +294,90 @@ test("a package replacement on the same channel breaks rank comparisons", () => 
   assert.equal(row.week, null);
   assert.equal(row.gain, null);
 });
+
+const { historicalRankings, timelineDates } = require("./site/timeline");
+
+test("history selects the preceding published snapshot and validates shared dates", () => {
+  const dates = ["2026-12-21", "2026-12-17", "2026-07-01"];
+  const pick = (query) => timelineDates(dates, new URLSearchParams(query));
+  assert.deepEqual(pick(""), { to: dates[0], from: dates[1] });
+  assert.deepEqual(pick("to=2026-12-17"), { to: dates[1], from: dates[2] });
+  assert.deepEqual(pick("from=&to=2026-12-17"), { to: dates[1], from: "" });
+  assert.deepEqual(pick("to=2026-07-01"), { to: dates[2], from: "" });
+  for (const query of [
+    "from=2026-12-21",
+    "to=bad",
+    "from=2026-12-20",
+    "to=2026-07-01&from=2026-12-17",
+  ])
+    assert.equal(pick(query).invalid, true);
+});
+
+test("channel contributions reconcile when the best distribution channel switches", () => {
+  function snapshot(a, b) {
+    const row = (npm, brew, gh, vs) => ({
+      npm: { value: Array(30).fill(npm) },
+      brew: { value: brew },
+      gh: { value: gh },
+      vs: { value: vs },
+    });
+    return { products: { A: row(a, b, b, a), B: row(b, a, a, b) } };
+  }
+  const { entries } = historicalRankings(snapshot(1, 2), snapshot(2, 1));
+  assert.deepEqual(entries[0].contributions, {
+    npm: -30,
+    brew: 30,
+    gh: 20,
+    vs: -20,
+  });
+  assert.equal(entries[0].gain, 0);
+  assert.equal(entries[0].movement, 0);
+  const sample = (order) => ({
+    products: Object.fromEntries(
+      order.map((value, i) => [
+        "Tool" + i,
+        {
+          npm: { value: Array(30).fill(value) },
+          brew: { value: i },
+          py: { value: 8 - value },
+          gh: { value },
+          vs: { value: i },
+        },
+      ]),
+    ),
+  });
+  const before = sample([3, 4, 1, 2, 5, 6, 7]);
+  const after = sample([7, 1, 3, 4, 2, 6, 5]);
+  for (const row of historicalRankings(after, before).entries) {
+    const sum = Object.values(row.contributions).reduce((a, b) => a + b, 0);
+    assert(Math.abs(sum - row.gain) < 0.0000011);
+    assert.equal(row.movement, row.noLongerAhead.length - row.nowAhead.length);
+  }
+});
+
+test("historical rank explanations respect ties, exits, stale sources and coverage", () => {
+  const tool = (value) => ({ gh: { id: "gh", value } });
+  const prior = {
+    products: { A: tool(4), B: tool(5), C: tool(9), D: tool(2), E: tool(3) },
+  };
+  const current = {
+    products: { A: tool(6), B: tool(6), D: tool(3), E: tool(4), F: tool(7) },
+  };
+  current.products.D.gh.error = "timeout";
+  current.products.E.gh.id = "changed";
+  const { entries, removed } = historicalRankings(current, prior);
+  const byName = Object.fromEntries(
+    entries.map((entry) => [entry.tool.name, entry]),
+  );
+  assert.deepEqual(removed, ["C"]);
+  assert.equal(byName.A.movement, 1);
+  assert.deepEqual(byName.A.noLongerAhead, ["C", "B"]);
+  assert.deepEqual(byName.A.nowAhead, ["F"]);
+  assert.equal(byName.D.issue, "stale");
+  assert.equal(byName.E.issue, "coverage");
+  assert.equal(byName.F.issue, "new");
+  for (const row of [byName.D, byName.E, byName.F]) {
+    assert.equal(row.contributions, undefined);
+    assert.equal(row.movement, undefined);
+  }
+});

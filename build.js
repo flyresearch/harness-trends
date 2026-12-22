@@ -110,6 +110,20 @@ async function generate(output) {
   function pageAssets(route) {
     const { query } = readRoute(route, "");
     const channel = query.get("channel");
+    if (route === "/history/") {
+      if (!variants.has(route))
+        variants.set(route, {
+          ...assets,
+          "/timeline.js": asset("timeline.js"),
+          "/history.js": asset(
+            "history.js",
+            "const indexHistory={};\nconst archiveDates=" +
+              JSON.stringify(dates) +
+              ";\n",
+          ),
+        });
+      return variants.get(route);
+    }
     const needsChanges = !channel || ["overall", "momentum"].includes(channel);
     const charts = query.has("compare") || query.has("tool");
     const kind = charts ? "charts" : needsChanges ? "changes" : "channels";
@@ -250,6 +264,14 @@ async function generate(output) {
         );
     }
     const all = rows.map((tool) => tool.slug);
+    if (path === "/history/")
+      verifyRoster(
+        "historical rankings",
+        Array.from(main.querySelectorAll("tbody .tool"), (a) =>
+          a.pathname.split("/").at(-2),
+        ),
+        all,
+      );
     if (path === "/compare/")
       verifyRoster(
         "picker",
@@ -284,6 +306,7 @@ async function generate(output) {
     document.querySelector('link[rel="stylesheet"]').href =
       assets["/style.css"];
     const interactive =
+      path === "/history/" ||
       path === "/" ||
       path.startsWith("/rankings/") ||
       path.startsWith("/compare/") ||
