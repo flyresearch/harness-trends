@@ -1,14 +1,13 @@
 {
- "end": "2026-12-28",
- "date": "2026-12-29",
+ "end": "2026-12-29",
+ "date": "2026-12-30",
  "products": {
   "Codex": {
    "npm": {
     "id": "@openai/codex",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@openai/codex",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@openai/codex",
+    "asof": "2026-12-30",
     "value": [
-     47868,
      53590,
      38020,
      39944,
@@ -372,35 +371,35 @@
      3847104,
      3709994,
      3606079,
-     4476084
+     4476084,
+     4586556
     ]
    },
    "vs": {
     "id": "openai.chatgpt",
     "url": "https://marketplace.visualstudio.com/items?itemName=openai.chatgpt",
-    "asof": "2026-12-29",
-    "value": 18269756
+    "asof": "2026-12-30",
+    "value": 18299743
    },
    "gh": {
     "id": "openai/codex",
     "url": "https://api.github.com/repos/openai/codex",
-    "asof": "2026-12-29",
-    "value": 140575
+    "asof": "2026-12-30",
+    "value": 140722
    },
    "brew": {
     "id": "cask/codex",
     "url": "https://formulae.brew.sh/api/cask/codex.json",
-    "asof": "2026-12-29",
-    "value": 518680
+    "asof": "2026-12-30",
+    "value": 521119
    }
   },
   "Claude Code": {
    "npm": {
     "id": "@anthropic-ai/claude-code",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@anthropic-ai/claude-code",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@anthropic-ai/claude-code",
+    "asof": "2026-12-30",
     "value": [
-     364416,
      360472,
      272214,
      180474,
@@ -764,35 +763,35 @@
      1468668,
      1177419,
      1211779,
-     1518675
+     1518675,
+     1601814
     ]
    },
    "vs": {
     "id": "anthropic.claude-code",
     "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
-    "asof": "2026-12-29",
-    "value": 33094533
+    "asof": "2026-12-30",
+    "value": 33143106
    },
    "gh": {
     "id": "anthropics/claude-code",
     "url": "https://api.github.com/repos/anthropics/claude-code",
-    "asof": "2026-12-29",
-    "value": 160900
+    "asof": "2026-12-30",
+    "value": 160994
    },
    "brew": {
     "id": "cask/claude-code",
     "url": "https://formulae.brew.sh/api/cask/claude-code.json",
-    "asof": "2026-12-29",
-    "value": 283703
+    "asof": "2026-12-30",
+    "value": 289231
    }
   },
   "Pi": {
    "npm": {
     "id": "@earendil-works/pi-coding-agent",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@earendil-works/pi-coding-agent",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@earendil-works/pi-coding-agent",
+    "asof": "2026-12-30",
     "value": [
-     0,
      0,
      0,
      0,
@@ -1156,29 +1155,29 @@
      1152651,
      991164,
      1069338,
-     1493937
+     1493937,
+     1592034
     ]
    },
    "gh": {
     "id": "earendil-works/pi",
     "url": "https://api.github.com/repos/earendil-works/pi",
-    "asof": "2026-12-29",
-    "value": 130480
+    "asof": "2026-12-30",
+    "value": 130689
    },
    "brew": {
     "id": "formula/pi-coding-agent",
     "url": "https://formulae.brew.sh/api/formula/pi-coding-agent.json",
-    "asof": "2026-12-29",
-    "value": 19081
+    "asof": "2026-12-30",
+    "value": 19167
    }
   },
   "OpenCode": {
    "npm": {
     "id": "opencode-ai",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/opencode-ai",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/opencode-ai",
+    "asof": "2026-12-30",
     "value": [
-     15588,
      20546,
      16639,
      11085,
@@ -1542,29 +1541,29 @@
      411253,
      478824,
      460137,
-     485680
+     485680,
+     789237
     ]
    },
    "gh": {
     "id": "anomalyco/opencode",
     "url": "https://api.github.com/repos/anomalyco/opencode",
-    "asof": "2026-12-29",
-    "value": 237542
+    "asof": "2026-12-30",
+    "value": 237932
    },
    "brew": {
     "id": "formula/opencode",
     "url": "https://formulae.brew.sh/api/formula/opencode.json",
-    "asof": "2026-12-29",
-    "value": 47106
+    "asof": "2026-12-30",
+    "value": 47964
    }
   },
   "GitHub Copilot": {
    "npm": {
     "id": "@github/copilot",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@github/copilot",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@github/copilot",
+    "asof": "2026-12-30",
     "value": [
-     5636,
      7067,
      6738,
      3679,
@@ -1928,35 +1927,35 @@
      218875,
      355776,
      219217,
-     309218
+     309218,
+     303545
     ]
    },
    "vs": {
     "id": "github.copilot",
     "url": "https://marketplace.visualstudio.com/items?itemName=github.copilot",
-    "asof": "2026-12-29",
-    "value": 75096201
+    "asof": "2026-12-30",
+    "value": 75099777
    },
    "gh": {
     "id": "github/copilot-cli",
     "url": "https://api.github.com/repos/github/copilot-cli",
-    "asof": "2026-12-29",
-    "value": 11615
+    "asof": "2026-12-30",
+    "value": 11618
    },
    "brew": {
     "id": "cask/copilot-cli",
     "url": "https://formulae.brew.sh/api/cask/copilot-cli.json",
-    "asof": "2026-12-29",
-    "value": 30281
+    "asof": "2026-12-30",
+    "value": 31303
    }
   },
   "DeepSeek Harness": {
    "npm": {
     "id": "@deepseek-ai/dsh",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@deepseek-ai/dsh",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@deepseek-ai/dsh",
+    "asof": "2026-12-30",
     "value": [
-     0,
      0,
      0,
      0,
@@ -2320,29 +2319,29 @@
      103173,
      111248,
      117100,
-     154354
+     154354,
+     118583
     ]
    },
    "gh": {
     "id": "deepseek-ai/deepseek-harness",
     "url": "https://api.github.com/repos/deepseek-ai/deepseek-harness",
-    "asof": "2026-12-29",
-    "value": 302237
+    "asof": "2026-12-30",
+    "value": 302902
    },
    "brew": {
     "id": "cask/deepseek-harness",
     "url": "https://formulae.brew.sh/api/cask/deepseek-harness.json",
-    "asof": "2026-12-29",
-    "value": 7838
+    "asof": "2026-12-30",
+    "value": 8292
    }
   },
   "Gemini CLI": {
    "npm": {
     "id": "@google/gemini-cli",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@google/gemini-cli",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@google/gemini-cli",
+    "asof": "2026-12-30",
     "value": [
-     46899,
      38761,
      55879,
      32421,
@@ -2706,35 +2705,35 @@
      79875,
      70302,
      79707,
-     91009
+     91009,
+     89319
     ]
    },
    "vs": {
     "id": "google.geminicodeassist",
     "url": "https://marketplace.visualstudio.com/items?itemName=google.geminicodeassist",
-    "asof": "2026-12-29",
-    "value": 5964684
+    "asof": "2026-12-30",
+    "value": 5969236
    },
    "gh": {
     "id": "google-gemini/gemini-cli",
     "url": "https://api.github.com/repos/google-gemini/gemini-cli",
-    "asof": "2026-12-29",
-    "value": 110387
+    "asof": "2026-12-30",
+    "value": 110442
    },
    "brew": {
     "id": "formula/gemini-cli",
     "url": "https://formulae.brew.sh/api/formula/gemini-cli.json",
-    "asof": "2026-12-29",
-    "value": 16323
+    "asof": "2026-12-30",
+    "value": 15695
    }
   },
   "Oh My Pi": {
    "npm": {
     "id": "@oh-my-pi/pi-coding-agent",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@oh-my-pi/pi-coding-agent",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@oh-my-pi/pi-coding-agent",
+    "asof": "2026-12-30",
     "value": [
-     0,
      0,
      0,
      0,
@@ -3098,23 +3097,23 @@
      80871,
      64935,
      71351,
-     59861
+     59861,
+     60653
     ]
    },
    "gh": {
     "id": "can1357/oh-my-pi",
     "url": "https://api.github.com/repos/can1357/oh-my-pi",
-    "asof": "2026-12-29",
-    "value": 42199
+    "asof": "2026-12-30",
+    "value": 42250
    }
   },
   "Kimi Code": {
    "npm": {
     "id": "@moonshot-ai/kimi-code",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@moonshot-ai/kimi-code",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@moonshot-ai/kimi-code",
+    "asof": "2026-12-30",
     "value": [
-     0,
      0,
      0,
      0,
@@ -3478,35 +3477,35 @@
      32641,
      33304,
      48140,
-     43946
+     43946,
+     37785
     ]
    },
    "vs": {
     "id": "moonshot-ai.kimi-code",
     "url": "https://marketplace.visualstudio.com/items?itemName=moonshot-ai.kimi-code",
-    "asof": "2026-12-29",
-    "value": 665042
+    "asof": "2026-12-30",
+    "value": 665462
    },
    "gh": {
     "id": "MoonshotAI/kimi-code",
     "url": "https://api.github.com/repos/MoonshotAI/kimi-code",
-    "asof": "2026-12-29",
-    "value": 8521
+    "asof": "2026-12-30",
+    "value": 8527
    },
    "brew": {
     "id": "formula/kimi-code",
     "url": "https://formulae.brew.sh/api/formula/kimi-code.json",
-    "asof": "2026-12-29",
-    "value": 3494
+    "asof": "2026-12-30",
+    "value": 3691
    }
   },
   "Qwen Code": {
    "npm": {
     "id": "@qwen-code/qwen-code",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@qwen-code/qwen-code",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@qwen-code/qwen-code",
+    "asof": "2026-12-30",
     "value": [
-     3874,
      2969,
      2616,
      2145,
@@ -3870,35 +3869,35 @@
      46259,
      59348,
      63618,
-     75132
+     75132,
+     71445
     ]
    },
    "vs": {
     "id": "qwenlm.qwen-code-vscode-ide-companion",
     "url": "https://marketplace.visualstudio.com/items?itemName=qwenlm.qwen-code-vscode-ide-companion",
-    "asof": "2026-12-29",
-    "value": 419872
+    "asof": "2026-12-30",
+    "value": 420278
    },
    "gh": {
     "id": "QwenLM/qwen-code",
     "url": "https://api.github.com/repos/QwenLM/qwen-code",
-    "asof": "2026-12-29",
-    "value": 31676
+    "asof": "2026-12-30",
+    "value": 31707
    },
    "brew": {
     "id": "formula/qwen-code",
     "url": "https://formulae.brew.sh/api/formula/qwen-code.json",
-    "asof": "2026-12-29",
-    "value": 9885
+    "asof": "2026-12-30",
+    "value": 10247
    }
   },
   "Amp": {
    "npm": {
     "id": "@ampcode/cli",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@ampcode/cli",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@ampcode/cli",
+    "asof": "2026-12-30",
     "value": [
-     0,
      0,
      0,
      0,
@@ -4262,17 +4261,17 @@
      29774,
      30041,
      36924,
-     21012
+     21012,
+     27837
     ]
    }
   },
   "Cline": {
    "npm": {
     "id": "cline",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/cline",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/cline",
+    "asof": "2026-12-30",
     "value": [
-     1389,
      1453,
      1610,
      1516,
@@ -4636,35 +4635,35 @@
      9378,
      10248,
      10982,
-     13122
+     13122,
+     15277
     ]
    },
    "vs": {
     "id": "saoudrizwan.claude-dev",
     "url": "https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev",
-    "asof": "2026-12-29",
-    "value": 6366799
+    "asof": "2026-12-30",
+    "value": 6375648
    },
    "gh": {
     "id": "cline/cline",
     "url": "https://api.github.com/repos/cline/cline",
-    "asof": "2026-12-29",
-    "value": 72433
+    "asof": "2026-12-30",
+    "value": 72448
    },
    "brew": {
     "id": "formula/cline",
     "url": "https://formulae.brew.sh/api/formula/cline.json",
-    "asof": "2026-12-29",
-    "value": 535
+    "asof": "2026-12-30",
+    "value": 575
    }
   },
   "Factory Droid": {
    "npm": {
     "id": "@factory/cli",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@factory/cli",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@factory/cli",
+    "asof": "2026-12-30",
     "value": [
-     0,
      0,
      1,
      1,
@@ -5028,29 +5027,29 @@
      6264,
      4917,
      3681,
-     8796
+     8796,
+     11450
     ]
    },
    "gh": {
     "id": "Factory-AI/factory",
     "url": "https://api.github.com/repos/Factory-AI/factory",
-    "asof": "2026-12-29",
-    "value": 150
+    "asof": "2026-12-30",
+    "value": 151
    },
    "brew": {
     "id": "cask/droid",
     "url": "https://formulae.brew.sh/api/cask/droid.json",
-    "asof": "2026-12-29",
-    "value": 790
+    "asof": "2026-12-30",
+    "value": 792
    }
   },
   "Kilo Code": {
    "npm": {
     "id": "@kilocode/cli",
-    "url": "https://api.npmjs.org/downloads/range/2025-12-29:2026-12-28/@kilocode/cli",
-    "asof": "2026-12-29",
+    "url": "https://api.npmjs.org/downloads/range/2025-12-30:2026-12-29/@kilocode/cli",
+    "asof": "2026-12-30",
     "value": [
-     404,
      1775,
      710,
      371,
@@ -5414,170 +5413,171 @@
      19411,
      33022,
      31052,
-     46282
+     46282,
+     53316
     ]
    },
    "vs": {
     "id": "kilocode.Kilo-Code",
     "url": "https://marketplace.visualstudio.com/items?itemName=kilocode.Kilo-Code",
-    "asof": "2026-12-29",
-    "value": 1861898
+    "asof": "2026-12-30",
+    "value": 1864506
    },
    "gh": {
     "id": "Kilo-Org/kilocode",
     "url": "https://api.github.com/repos/Kilo-Org/kilocode",
-    "asof": "2026-12-29",
-    "value": 28441
+    "asof": "2026-12-30",
+    "value": 28446
    }
   },
   "Kimi CLI (legacy)": {
    "gh": {
     "id": "MoonshotAI/kimi-cli",
     "url": "https://api.github.com/repos/MoonshotAI/kimi-cli",
-    "asof": "2026-12-29",
-    "value": 11366
+    "asof": "2026-12-30",
+    "value": 11363
    },
    "brew": {
     "id": "formula/kimi-cli",
     "url": "https://formulae.brew.sh/api/formula/kimi-cli.json",
-    "asof": "2026-12-29",
-    "value": 74
+    "asof": "2026-12-30",
+    "value": 73
    },
    "py": {
     "id": "kimi-cli",
     "url": "https://pypistats.org/packages/kimi-cli",
-    "asof": "2026-12-29",
-    "value": 39424
+    "asof": "2026-12-30",
+    "value": 40139
    }
   },
   "Aider": {
    "gh": {
     "id": "Aider-AI/aider",
     "url": "https://api.github.com/repos/Aider-AI/aider",
-    "asof": "2026-12-29",
-    "value": 50647
+    "asof": "2026-12-30",
+    "value": 50654
    },
    "brew": {
     "id": "formula/aider",
     "url": "https://formulae.brew.sh/api/formula/aider.json",
-    "asof": "2026-12-29",
-    "value": 2401
+    "asof": "2026-12-30",
+    "value": 2646
    },
    "py": {
     "id": "aider-chat",
     "url": "https://pypistats.org/packages/aider-chat",
-    "asof": "2026-12-29",
-    "value": 223916
+    "asof": "2026-12-30",
+    "value": 224993
    }
   },
   "Mistral Vibe": {
    "gh": {
     "id": "mistralai/mistral-vibe",
     "url": "https://api.github.com/repos/mistralai/mistral-vibe",
-    "asof": "2026-12-29",
-    "value": 5818
+    "asof": "2026-12-30",
+    "value": 5832
    },
    "brew": {
     "id": "formula/mistral-vibe",
     "url": "https://formulae.brew.sh/api/formula/mistral-vibe.json",
-    "asof": "2026-12-29",
-    "value": 3602
+    "asof": "2026-12-30",
+    "value": 3752
    },
    "py": {
     "id": "mistral-vibe",
     "url": "https://pypistats.org/packages/mistral-vibe",
-    "asof": "2026-12-29",
-    "value": 1083402
+    "asof": "2026-12-30",
+    "value": 1109155
    }
   },
   "OpenHands CLI": {
    "gh": {
     "id": "OpenHands/OpenHands-CLI",
     "url": "https://api.github.com/repos/OpenHands/OpenHands-CLI",
-    "asof": "2026-12-29",
+    "asof": "2026-12-30",
     "value": 285
    },
    "py": {
     "id": "openhands",
     "url": "https://pypistats.org/packages/openhands",
-    "asof": "2026-12-29",
-    "value": 49485
+    "asof": "2026-12-30",
+    "value": 51497
    }
   },
   "Antigravity CLI": {
    "brew": {
     "id": "cask/antigravity-cli",
     "url": "https://formulae.brew.sh/api/cask/antigravity-cli.json",
-    "asof": "2026-12-29",
-    "value": 103012
+    "asof": "2026-12-30",
+    "value": 107673
    }
   },
   "Cursor CLI": {
    "brew": {
     "id": "cask/cursor-cli",
     "url": "https://formulae.brew.sh/api/cask/cursor-cli.json",
-    "asof": "2026-12-29",
-    "value": 10814
+    "asof": "2026-12-30",
+    "value": 11020
    }
   },
   "Kiro CLI": {
    "brew": {
     "id": "cask/kiro-cli",
     "url": "https://formulae.brew.sh/api/cask/kiro-cli.json",
-    "asof": "2026-12-29",
-    "value": 10396
+    "asof": "2026-12-30",
+    "value": 10483
    }
   },
   "Grok Build": {
    "brew": {
     "id": "cask/grok-build",
     "url": "https://formulae.brew.sh/api/cask/grok-build.json",
-    "asof": "2026-12-29",
-    "value": 8635
+    "asof": "2026-12-30",
+    "value": 9821
    }
   },
   "Goose CLI": {
    "gh": {
     "id": "aaif-goose/goose",
     "url": "https://api.github.com/repos/aaif-goose/goose",
-    "asof": "2026-12-29",
-    "value": 58360
+    "asof": "2026-12-30",
+    "value": 58398
    },
    "brew": {
     "id": "formula/block-goose-cli",
     "url": "https://formulae.brew.sh/api/formula/block-goose-cli.json",
-    "asof": "2026-12-29",
-    "value": 4516
+    "asof": "2026-12-30",
+    "value": 4550
    }
   },
   "Devin CLI": {
    "brew": {
     "id": "cask/devin-cli",
     "url": "https://formulae.brew.sh/api/cask/devin-cli.json",
-    "asof": "2026-12-29",
-    "value": 4585
+    "asof": "2026-12-30",
+    "value": 4694
    }
   },
   "Muse Code": {
    "brew": {
     "id": "cask/muse-code",
     "url": "https://formulae.brew.sh/api/cask/muse-code.json",
-    "asof": "2026-12-29",
-    "value": 2193
+    "asof": "2026-12-30",
+    "value": 2262
    }
   },
   "Junie": {
    "gh": {
     "id": "JetBrains/junie",
     "url": "https://api.github.com/repos/JetBrains/junie",
-    "asof": "2026-12-29",
+    "asof": "2026-12-30",
     "value": 590
    },
    "brew": {
     "id": "cask/junie",
     "url": "https://formulae.brew.sh/api/cask/junie.json",
-    "asof": "2026-12-29",
-    "value": 436
+    "asof": "2026-12-30",
+    "value": 438
    }
   }
  }
